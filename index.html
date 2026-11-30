@@ -45,6 +45,7 @@
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#works" class="nav-link" data-section="works">Work</a>
         <a href="#kuro" class="nav-link" data-section="kuro">KURO</a>
+        <a href="#interiors" class="nav-link" data-section="interiors">Interiors</a>
         <a href="#videos" class="nav-link" data-section="videos">Videos</a>
         <a href="#advertising" class="nav-link" data-section="advertising">Ads</a>
         <a href="#ai" class="nav-link" data-section="ai">AI</a>
@@ -65,6 +66,7 @@
     <a href="#hero" class="nav-link">Home</a>
     <a href="#works" class="nav-link">Work</a>
     <a href="#kuro" class="nav-link">KURO</a>
+    <a href="#interiors" class="nav-link">Interiors</a>
     <a href="#videos" class="nav-link">Videos</a>
     <a href="#advertising" class="nav-link">Advertising</a>
     <a href="#ai" class="nav-link">AI &amp; Automation</a>
@@ -271,13 +273,35 @@
     </section>
 
     <!-- ============================================================
-         03. VIDEO & CREATIVE SHOWCASE
+         03. INTERIOR DESIGN WORK
+         ============================================================ -->
+    <section id="interiors" class="section-block" aria-label="Interior Design Work">
+      <div class="container">
+        <div class="section-header-row">
+          <div class="section-title-group reveal-item" data-reveal="left">
+            <span class="section-num">03.</span>
+            <h2 class="section-heading">Interior Design Work</h2>
+          </div>
+          <div class="filter-group reveal-item" data-reveal="right" role="group" aria-label="Filter interior videos by format">
+            <button type="button" class="filter-btn is-active" data-interior-filter="all">All</button>
+            <button type="button" class="filter-btn" data-interior-filter="reel">Reels</button>
+          </div>
+        </div>
+
+        <div class="video-showcase-wrap" id="interiorGrid">
+          <!-- Populated from PORTFOLIO_CONFIG.interiorVideos -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         04. VIDEO & CREATIVE SHOWCASE
          ============================================================ -->
     <section id="videos" class="section-block" aria-label="Video Showcase">
       <div class="container">
         <div class="section-header-row">
           <div class="section-title-group reveal-item" data-reveal="left">
-            <span class="section-num">03.</span>
+            <span class="section-num">04.</span>
             <h2 class="section-heading">Video Showcase</h2>
           </div>
           <div class="filter-group reveal-item" data-reveal="right" role="group" aria-label="Filter videos by format">
@@ -294,13 +318,13 @@
     </section>
 
     <!-- ============================================================
-         04. ADVERTISING & CAMPAIGN MANAGEMENT
+         05. ADVERTISING & CAMPAIGN MANAGEMENT
          ============================================================ -->
     <section id="advertising" class="section-block" aria-label="Advertising and Campaign Management">
       <div class="container feature-bar-layout">
         <div class="feature-bar-left reveal-item" data-reveal="left">
           <div class="section-title-group">
-            <span class="section-num">04.</span>
+            <span class="section-num">05.</span>
             <h2 class="section-heading">Advertising &amp; Campaign Management</h2>
           </div>
           <p class="body-copy">
@@ -334,13 +358,13 @@
     </section>
 
     <!-- ============================================================
-         05. AI & AUTOMATION
+         06. AI & AUTOMATION
          ============================================================ -->
     <section id="ai" class="section-block" aria-label="AI and Automation">
       <div class="container feature-bar-layout">
         <div class="feature-bar-left reveal-item" data-reveal="left">
           <div class="section-title-group">
-            <span class="section-num">05.</span>
+            <span class="section-num">06.</span>
             <h2 class="section-heading">AI &amp; Automation</h2>
           </div>
           <p class="body-copy">
@@ -436,7 +460,7 @@
   </a>
 
   <script src="js/vendor/lenis.min.js"></script>
-  <script src="js/data.js?v=20261125-3"></script>
-  <script src="js/main.js?v=20261125-10"></script>
+  <script src="js/data.js?v=20261130-1"></script>
+  <script src="js/main.js?v=20261130-1"></script>
 </body>
 </html>
