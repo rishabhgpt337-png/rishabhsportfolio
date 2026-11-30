@@ -451,7 +451,7 @@
   const workDots = Array.from(document.querySelectorAll('[data-work-dot]'));
   const workPrevBtn = document.getElementById('workPrevBtn');
   const workNextBtn = document.getElementById('workNextBtn');
-  let featuredWorkIndex = 1;
+  let featuredWorkIndex = -1;
 
   function setFeaturedWork(idx) {
     if (!workCards.length) return;
