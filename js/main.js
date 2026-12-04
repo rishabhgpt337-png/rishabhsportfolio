@@ -173,71 +173,51 @@
   setInterval(updateMumbaiTime, 60000);
 
   /* ============================================================
-     1. SINGLE FRAME DRIVER + LENIS SMOOTH SCROLL
+     1. LENIS SMOOTH SCROLL
      ============================================================ */
   let lenis = null;
   let lenisPausedByUi = false;
-  let masterRafId = 0;
-  let ambientDirty = true;
-  let ambientAnimating = true;
-  const lowPowerDevice = !finePointerQuery.matches ||
-    (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4);
-  const ambientInterval = lowPowerDevice || motionQuery.matches ? 1000 / 30 : 0;
-  let lastAmbientTime = 0;
-
-  function requestFrame() {
-    if (!masterRafId && !document.hidden) {
-      masterRafId = requestAnimationFrame(masterFrame);
-    }
-  }
-
-  function stopMasterLoop() {
-    if (masterRafId) cancelAnimationFrame(masterRafId);
-    masterRafId = 0;
-  }
-
-  function masterFrame(time) {
-    masterRafId = 0;
-    if (document.hidden) return;
-
-    if (lenis && !lenis.isStopped) lenis.raf(time);
-
-    if (ambientAnimating || ambientDirty) {
-      const due = ambientDirty || !ambientInterval || time - lastAmbientTime >= ambientInterval;
-      if (due) {
-        renderAmbient(time, ambientAnimating);
-        lastAmbientTime = time;
-        ambientDirty = false;
-      }
-    }
-
-    if (ambientAnimating || (lenis && lenis.isScrolling) || ambientDirty) {
-      requestFrame();
-    }
-  }
+  let lenisRafId = 0;
 
   function canUseLenis() {
     return typeof window.Lenis === 'function' && !motionQuery.matches && finePointerQuery.matches;
   }
 
+  function lenisFrame(time) {
+    lenisRafId = 0;
+    if (document.hidden) return;
+    if (lenis && !lenis.isStopped) lenis.raf(time);
+    if (lenis && lenis.isScrolling) requestLenisFrame();
+  }
+
+  function requestLenisFrame() {
+    if (!lenisRafId && !document.hidden) {
+      lenisRafId = requestAnimationFrame(lenisFrame);
+    }
+  }
+
   function initLenis() {
     if (lenis || !canUseLenis()) return;
     lenis = new window.Lenis({
-      lerp: 0.085,
+      lerp: 0.1,
+      duration: 1.2,
       smoothWheel: true,
       syncTouch: false,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1,
+      wheelMultiplier: 1,
+      touchMultiplier: 1.5,
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       autoRaf: false,
       autoResize: true,
-      anchors: { offset: -72, duration: 1.05 },
+      anchors: { offset: -80, duration: 1.05 },
       prevent: (node) => !!(node && node.closest && node.closest('[data-lenis-prevent]')),
       respectReducedMotion: true
     });
-    lenis.on('scroll', updateActiveNav);
-    requestFrame();
+    lenis.on('scroll', () => {
+      updateActiveNav();
+      requestLenisFrame();
+    });
+    requestLenisFrame();
   }
 
   function destroyLenis() {
@@ -258,226 +238,62 @@
     const el = typeof target === 'string' ? document.querySelector(target) : target;
     if (!el) return;
     if (lenis) {
-      lenis.scrollTo(el, { offset: -72, duration: 1.0 });
+      lenis.scrollTo(el, { offset: -80, duration: 1.0 });
       return;
     }
     el.scrollIntoView({ behavior: motionQuery.matches ? 'auto' : 'smooth', block: 'start' });
   }
 
+  initLenis();
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      stopMasterLoop();
+      if (lenisRafId) cancelAnimationFrame(lenisRafId);
+      lenisRafId = 0;
       if (lenis) lenis.stop();
       return;
     }
     if (lenis && !lenisPausedByUi) lenis.start();
-    ambientDirty = true;
-    requestFrame();
+    requestLenisFrame();
   });
-
-  /* ============================================================
-     2. DYNAMIC BLUE RIBBONS, STARFIELD & INTERACTIVE CURSOR GLOW
-     ============================================================ */
-  const canvas = document.getElementById('ambient-canvas');
-  const ctx = canvas.getContext('2d', { alpha: false });
-  let cw = 0;
-  let ch = 0;
-  let dpr = 1;
-  let globalScroll = 0;
-
-  let pointerX = 0.5;
-  let pointerY = 0.4;
-  let targetPointerX = 0.5;
-  let targetPointerY = 0.4;
-
-  if (finePointerQuery.matches && !motionQuery.matches) {
-    window.addEventListener('pointermove', (e) => {
-      targetPointerX = e.clientX / Math.max(1, window.innerWidth);
-      targetPointerY = e.clientY / Math.max(1, window.innerHeight);
-    }, { passive: true });
-  }
-
-  const AURORA_SCALE = 0.45;
-  const auroraCanvas = document.createElement('canvas');
-  const auroraCtx = auroraCanvas.getContext('2d');
-  let aw = 0;
-  let ah = 0;
-  const bokehSprites = new Map();
-
-  // Crisp twinkling starfield + drifting light motes
-  const stars = Array.from({ length: 42 }, (_, i) => ({
-    x: ((i * 37.7 + 13) % 100) / 100,
-    y: ((i * 29.3 + 7) % 100) / 100,
-    r: 1.1 + (i % 4) * 0.65,
-    vx: (i % 2 === 0 ? 1 : -1) * (0.00012 + (i % 5) * 0.00004),
-    vy: -0.00008 - (i % 3) * 0.00005,
-    alpha: 0.25 + (i % 5) * 0.11,
-    phase: i * 0.85
-  }));
-
-  function clamp(val, min, max) {
-    return Math.max(min, Math.min(max, val));
-  }
-
-  function computeCanvasDpr() {
-    const native = Math.min(window.devicePixelRatio || 1, 2);
-    const pixelBudget = 2300000;
-    const cssPixels = Math.max(1, window.innerWidth * window.innerHeight);
-    return clamp(Math.min(native, Math.sqrt(pixelBudget / cssPixels)), 1, native);
-  }
-
-  function resizeCanvas() {
-    const nextW = window.innerWidth;
-    const nextH = window.innerHeight;
-    const nextDpr = computeCanvasDpr();
-    if (nextW === cw && nextH === ch && nextDpr === dpr) return;
-    cw = nextW;
-    ch = nextH;
-    dpr = nextDpr;
-    canvas.width = Math.floor(cw * dpr);
-    canvas.height = Math.floor(ch * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    aw = Math.max(1, Math.floor(cw * AURORA_SCALE));
-    ah = Math.max(1, Math.floor(ch * AURORA_SCALE));
-    auroraCanvas.width = aw;
-    auroraCanvas.height = ah;
-    bokehSprites.clear();
-  }
-
-  function bokehSprite(radius) {
-    const key = radius.toFixed(2);
-    let sprite = bokehSprites.get(key);
-    if (sprite) return sprite;
-
-    const rad = radius * 3.4;
-    const size = Math.ceil(rad * 2) + 2;
-    sprite = document.createElement('canvas');
-    sprite.width = Math.ceil(size * dpr);
-    sprite.height = Math.ceil(size * dpr);
-    const sctx = sprite.getContext('2d');
-    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const center = size / 2;
-    const grad = sctx.createRadialGradient(center, center, 0, center, center, rad);
-    grad.addColorStop(0, 'rgba(215, 236, 255, 1)');
-    grad.addColorStop(0.45, 'rgba(58, 138, 255, 0.48)');
-    grad.addColorStop(1, 'rgba(8, 24, 68, 0)');
-    sctx.fillStyle = grad;
-    sctx.beginPath();
-    sctx.arc(center, center, rad, 0, Math.PI * 2);
-    sctx.fill();
-    bokehSprites.set(key, sprite);
-    return sprite;
-  }
-
-  function renderAmbient(timeMs, animate) {
-    const t = timeMs * 0.0008;
-    const dt = animate ? (lastAmbientTime ? clamp((timeMs - lastAmbientTime) / 16.67, 0.2, 3) : 1) : 0;
-
-    pointerX += (targetPointerX - pointerX) * 0.06;
-    pointerY += (targetPointerY - pointerY) * 0.06;
-
-    // Deep midnight void
-    ctx.fillStyle = '#020306';
-    ctx.fillRect(0, 0, cw, ch);
-
-    // Flowing electric-blue silk ribbons on offscreen blurred canvas
-    const scrollPhase = globalScroll * Math.PI * 3.0;
-    auroraCtx.clearRect(0, 0, aw, ah);
-    const ac = auroraCtx;
-    ac.save();
-    ac.filter = `blur(${(34 * AURORA_SCALE).toFixed(2)}px)`;
-
-    // Ribbon 1: Sweeping diagonal cobalt wave
-    const g1 = ac.createLinearGradient(0, 0, aw, ah);
-    g1.addColorStop(0, 'rgba(12, 48, 140, 0.12)');
-    g1.addColorStop(0.5, 'rgba(32, 108, 248, 0.52)');
-    g1.addColorStop(1, 'rgba(8, 32, 98, 0.16)');
-    ac.strokeStyle = g1;
-    ac.lineWidth = Math.max(18, ah * 0.14);
-    ac.beginPath();
-    const y1Start = ah * (0.74 + 0.08 * Math.sin(t * 0.6 + scrollPhase * 0.4));
-    const y1End = ah * (0.28 + 0.08 * Math.cos(t * 0.5 - scrollPhase * 0.3));
-    ac.moveTo(-aw * 0.1, y1Start);
-    ac.bezierCurveTo(
-      aw * 0.3, ah * (0.42 + 0.12 * Math.sin(t * 0.7)),
-      aw * 0.68, ah * (0.78 + 0.1 * Math.cos(t * 0.55)),
-      aw * 1.1, y1End
-    );
-    ac.stroke();
-
-    // Ribbon 2: Secondary luminous cerulean arc
-    const g2 = ac.createLinearGradient(aw, 0, 0, ah);
-    g2.addColorStop(0, 'rgba(72, 152, 255, 0.42)');
-    g2.addColorStop(0.5, 'rgba(22, 82, 214, 0.34)');
-    g2.addColorStop(1, 'rgba(6, 20, 62, 0.08)');
-    ac.strokeStyle = g2;
-    ac.lineWidth = Math.max(12, ah * 0.09);
-    ac.beginPath();
-    ac.moveTo(-aw * 0.08, ah * (0.26 + 0.09 * Math.cos(t * 0.5)));
-    ac.bezierCurveTo(
-      aw * 0.36, ah * (0.72 + 0.1 * Math.sin(t * 0.6 + scrollPhase * 0.25)),
-      aw * 0.72, ah * (0.34 + 0.1 * Math.cos(t * 0.65)),
-      aw * 1.08, ah * (0.76 + 0.07 * Math.sin(t * 0.45))
-    );
-    ac.stroke();
-
-    // Soft interactive pointer halo
-    const pxA = pointerX * aw;
-    const pyA = pointerY * ah;
-    const pg = ac.createRadialGradient(pxA, pyA, 0, pxA, pyA, aw * 0.34);
-    pg.addColorStop(0, 'rgba(56, 138, 255, 0.28)');
-    pg.addColorStop(1, 'rgba(10, 30, 80, 0)');
-    ac.fillStyle = pg;
-    ac.fillRect(0, 0, aw, ah);
-
-    ac.restore();
-    ctx.drawImage(auroraCanvas, 0, 0, cw, ch);
-
-    // Crisp twinkling starfield & drifting motes
-    for (let i = 0; i < stars.length; i++) {
-      const s = stars[i];
-      s.x += s.vx * dt;
-      s.y += s.vy * dt;
-      if (s.x < -0.02) s.x = 1.02;
-      if (s.x > 1.02) s.x = -0.02;
-      if (s.y < -0.02) s.y = 1.02;
-
-      const sx = s.x * cw;
-      const sy = s.y * ch;
-      const pulse = 0.55 + 0.45 * Math.sin(t * 2.4 + s.phase);
-      const sprite = bokehSprite(s.r);
-      const drawSize = sprite.width / dpr;
-      ctx.globalAlpha = s.alpha * pulse;
-      ctx.drawImage(sprite, sx - drawSize / 2, sy - drawSize / 2, drawSize, drawSize);
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  resizeCanvas();
-  initLenis();
-  requestFrame();
 
   if (typeof motionQuery.addEventListener === 'function') {
     motionQuery.addEventListener('change', () => {
-      ambientAnimating = !motionQuery.matches;
-      ambientDirty = true;
       if (motionQuery.matches) destroyLenis();
       else initLenis();
-      requestFrame();
     });
     finePointerQuery.addEventListener('change', (e) => {
       if (e.matches) initLenis();
       else destroyLenis();
-      requestFrame();
     });
   }
 
-  window.addEventListener('resize', () => {
-    resizeCanvas();
-    ambientDirty = true;
-    requestFrame();
-  }, { passive: true });
+  /* ============================================================
+     1B. STICKY HEADER — CONDENSE, HIDE DOWN, REVEAL UP
+     ============================================================ */
+  const siteHeader = document.getElementById('siteHeader');
+  let lastHeaderY = Math.max(0, window.scrollY);
+  let headerFrameId = 0;
+
+  function syncHeader() {
+    headerFrameId = 0;
+    if (!siteHeader) return;
+    const y = Math.max(0, window.scrollY);
+    siteHeader.classList.toggle('is-scrolled', y > 80);
+    if (y > 200 && y > lastHeaderY + 4) {
+      siteHeader.classList.add('is-hidden');
+    } else if (y < lastHeaderY - 4 || y <= 80) {
+      siteHeader.classList.remove('is-hidden');
+    }
+    lastHeaderY = y;
+  }
+
+  function onHeaderScroll() {
+    if (!headerFrameId) headerFrameId = requestAnimationFrame(syncHeader);
+  }
+
+  window.addEventListener('scroll', onHeaderScroll, { passive: true });
+  syncHeader();
 
   /* ============================================================
      3. ACTIVE NAV + DIRECTIONAL REVEALS
@@ -488,10 +304,7 @@
     .filter(Boolean);
 
   function updateActiveNav() {
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const sy = lenis ? lenis.animatedScroll : window.scrollY;
-    globalScroll = clamp(sy / maxScroll, 0, 1);
-    ambientDirty = true;
 
     const mid = window.innerHeight * 0.42;
     let activeId = '';
