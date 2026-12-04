@@ -31,7 +31,7 @@ window.PORTFOLIO_CONFIG = {
       status: 'Live Website',
       liveUrl: 'https://luxorafinale.vercel.app/',
       liveLabel: 'Open Live Project',
-      image: 'assets/editorial-01.jpg',
+      image: 'assets/cover-luxora.jpg',
       imageAlt: 'LUXORA luxury interior design website'
     },
 
@@ -51,7 +51,7 @@ window.PORTFOLIO_CONFIG = {
       status: 'Launched / Live',
       liveUrl: 'https://kouragefitness.in/',
       liveLabel: 'Visit kouragefitness.in',
-      image: 'assets/editorial-02.jpg',
+      image: 'assets/cover-kourage.jpg',
       imageAlt: 'Kourage Fitness live client website'
     },
 
@@ -75,8 +75,8 @@ window.PORTFOLIO_CONFIG = {
       status: 'Editable',
       liveUrl: '',
       liveLabel: 'Add Game Link',
-      image: 'assets/editorial-03.jpg',
-      imageAlt: 'Roblox and racing game showcase'
+      image: 'assets/cover-roblox.svg',
+      imageAlt: 'Roblox and gaming work in development'
     }
   },
 
@@ -94,7 +94,7 @@ window.PORTFOLIO_CONFIG = {
       'Motion design',
       'Creative and engineering solutions'
     ],
-    image: 'assets/editorial-05.jpg'
+    image: 'assets/cover-kuro.jpg'
   },
 
   videos: [

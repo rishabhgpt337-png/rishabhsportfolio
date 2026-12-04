@@ -10,5 +10,8 @@
   },
   "dependencies": {
     "lenis": "^1.3.28"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
   }
 }

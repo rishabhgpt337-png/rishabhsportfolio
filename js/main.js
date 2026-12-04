@@ -79,6 +79,7 @@
     const LETTER_DURATION_MS = 620;
     const HOLD_START_MS = 1000;
     const HOLD_MS = 450;
+    const curtainRule = document.getElementById('curtainRule');
     const EXIT_TARGET_MS = HOLD_START_MS + HOLD_MS; // T+1450ms
     const HARD_CAP_MS = 2200;
     const EXIT_DURATION_MS = 950;
@@ -99,6 +100,11 @@
       });
     }, LETTER_START_MS);
 
+    // The only red on the curtain: a 1px rule drawing under the lockup
+    setTimeout(() => {
+      if (curtainRule) curtainRule.classList.add('is-in');
+    }, HOLD_START_MS);
+
     function startExit() {
       if (exited) return;
       exited = true;
@@ -116,6 +122,58 @@
           });
         }, 1100);
       }, HERO_OVERLAP_MS);
+
+      // FLIP: the lockup detaches from the lifting curtain and lands as the header wordmark
+      const brandMark = document.querySelector('.brand-mark');
+      let flipSource = null;
+
+      if (curtainLockup && brandMark) {
+        const source = curtainLockup.getBoundingClientRect();
+        const target = brandMark.getBoundingClientRect();
+        const measurable = source.width > 0 && source.height > 0 && target.height > 0;
+        const scale = measurable ? target.height / source.height : 0.22;
+        const dx = measurable ? target.left - source.left : 32 - source.left;
+        const dy = measurable ? target.top - source.top : 24 - source.top;
+
+        flipSource = source;
+        curtainLockup.style.position = 'fixed';
+        curtainLockup.style.left = `${source.left}px`;
+        curtainLockup.style.top = `${source.top}px`;
+        curtainLockup.style.width = `${source.width}px`;
+        curtainLockup.style.height = `${source.height}px`;
+        curtainLockup.style.margin = '0';
+        curtainLockup.style.zIndex = '10000';
+        curtainLockup.style.transformOrigin = 'top left';
+        curtainLockup.style.pointerEvents = 'none';
+        curtainLockup.style.transition =
+          `transform ${EXIT_DURATION_MS}ms cubic-bezier(0.76, 0, 0.24, 1), opacity 190ms linear`;
+        document.body.appendChild(curtainLockup);
+        void curtainLockup.offsetWidth;
+        curtainLockup.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+
+        // Cross-fade at 80% of the travel tween
+        setTimeout(() => {
+          curtainLockup.style.opacity = '0';
+          brandMark.classList.add('is-in');
+        }, Math.round(EXIT_DURATION_MS * 0.8));
+
+        setTimeout(() => {
+          curtainLockup.style.display = 'none';
+        }, EXIT_DURATION_MS + 80);
+
+        window.addEventListener('resize', () => {
+          if (!flipSource || !brandMark) return;
+          const next = brandMark.getBoundingClientRect();
+          if (!next.height) return;
+          curtainLockup.style.transition =
+            'transform 300ms cubic-bezier(0.76, 0, 0.24, 1), opacity 190ms linear';
+          curtainLockup.style.transform =
+            `translate3d(${next.left - flipSource.left}px, ${next.top - flipSource.top}px, 0) ` +
+            `scale(${next.height / flipSource.height})`;
+        });
+      } else if (brandMark) {
+        brandMark.classList.add('is-in');
+      }
 
       // Clean up after 950ms exit completes, release scroll lock & restore position
       setTimeout(() => {
@@ -214,7 +272,7 @@
       respectReducedMotion: true
     });
     lenis.on('scroll', () => {
-      updateActiveNav();
+      if (window.ScrollTrigger) window.ScrollTrigger.update();
       requestLenisFrame();
     });
     requestLenisFrame();
@@ -296,31 +354,8 @@
   syncHeader();
 
   /* ============================================================
-     3. ACTIVE NAV + DIRECTIONAL REVEALS
+     3. DIRECTIONAL REVEALS
      ============================================================ */
-  const navLinks = Array.from(document.querySelectorAll('.nav-links .nav-link'));
-  const trackedSections = ['works', 'kuro', 'interiors', 'videos', 'advertising', 'ai', 'contact']
-    .map((id) => document.getElementById(id))
-    .filter(Boolean);
-
-  function updateActiveNav() {
-    const sy = lenis ? lenis.animatedScroll : window.scrollY;
-
-    const mid = window.innerHeight * 0.42;
-    let activeId = '';
-    for (let i = 0; i < trackedSections.length; i++) {
-      const rect = trackedSections[i].getBoundingClientRect();
-      if (rect.top <= mid && rect.bottom >= mid * 0.4) {
-        activeId = trackedSections[i].id;
-      }
-    }
-    navLinks.forEach((a) => a.classList.toggle('active', a.dataset.section === activeId));
-  }
-
-  window.addEventListener('scroll', () => {
-    if (!lenis) updateActiveNav();
-  }, { passive: true });
-
   const revealObserver = ('IntersectionObserver' in window && !motionQuery.matches)
     ? new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
@@ -347,6 +382,86 @@
   }
 
   observeReveals(document);
+
+  /* ============================================================
+     3A. APPROACH STATEMENT — SCRUBBED WORD-BY-WORD REVEAL
+     ============================================================ */
+  const approachStatement = document.getElementById('approachStatement');
+  const hasScrollMotion = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
+  let approachTween = null;
+  let approachResizeTimer = null;
+
+  function buildApproachStatement() {
+    if (!approachStatement || !hasScrollMotion || motionQuery.matches) return;
+
+    if (approachTween) {
+      if (approachTween.scrollTrigger) approachTween.scrollTrigger.kill();
+      approachTween.kill();
+      approachTween = null;
+    }
+
+    const raw = approachStatement.dataset.rawText || approachStatement.textContent.trim();
+    approachStatement.dataset.rawText = raw;
+    approachStatement.innerHTML = raw
+      .split(/\s+/)
+      .map((word) => `<span class="approach-word">${word}</span>`)
+      .join(' ');
+
+    const words = Array.from(approachStatement.querySelectorAll('.approach-word'));
+    if (!words.length) return;
+
+    window.gsap.registerPlugin(window.ScrollTrigger);
+    approachTween = window.gsap.fromTo(words, { '--word-alpha': 0 }, {
+      '--word-alpha': 1,
+      ease: 'none',
+      stagger: 0.08,
+      scrollTrigger: {
+        trigger: approachStatement,
+        start: 'top 78%',
+        end: 'bottom 55%',
+        scrub: 0.6
+      }
+    });
+  }
+
+  function clearApproachStatement() {
+    if (!approachStatement) return;
+    if (approachTween) {
+      if (approachTween.scrollTrigger) approachTween.scrollTrigger.kill();
+      approachTween.kill();
+      approachTween = null;
+    }
+    if (approachStatement.dataset.rawText) {
+      approachStatement.textContent = approachStatement.dataset.rawText;
+    }
+  }
+
+  buildApproachStatement();
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (hasScrollMotion && !motionQuery.matches) {
+        buildApproachStatement();
+        window.ScrollTrigger.refresh();
+      }
+    }).catch(() => {});
+  }
+
+  window.addEventListener('resize', () => {
+    if (!hasScrollMotion || motionQuery.matches) return;
+    clearTimeout(approachResizeTimer);
+    approachResizeTimer = setTimeout(() => {
+      buildApproachStatement();
+      window.ScrollTrigger.refresh();
+    }, 200);
+  });
+
+  if (typeof motionQuery.addEventListener === 'function') {
+    motionQuery.addEventListener('change', () => {
+      if (motionQuery.matches) clearApproachStatement();
+      else buildApproachStatement();
+    });
+  }
 
   /* ============================================================
      3B. SELECTED WORK STAGE INDICATORS
@@ -861,47 +976,11 @@
   });
 
   /* ============================================================
-     6. MOBILE DRAWER, TOAST & CONFIG LINKS
+     6. TOAST & CONFIG LINKS
      ============================================================ */
-  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-  const mobileDrawer = document.getElementById('mobileDrawer');
-
-  function closeMobileDrawer() {
-    if (!mobileDrawer.classList.contains('open')) return;
-    mobileDrawer.classList.remove('open');
-    mobileMenuBtn.setAttribute('aria-expanded', 'false');
-    setLenisPaused(false);
-  }
-
-  mobileMenuBtn.addEventListener('click', () => {
-    const open = mobileDrawer.classList.toggle('open');
-    mobileMenuBtn.setAttribute('aria-expanded', String(open));
-    setLenisPaused(open);
-  });
-
-  mobileDrawer.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      const href = link.getAttribute('href');
-      closeMobileDrawer();
-      if (href && href.startsWith('#')) {
-        e.preventDefault();
-        smoothScrollTo(href);
-      }
-    });
-  });
-
-  document.addEventListener('click', (e) => {
-    if (mobileDrawer.classList.contains('open') &&
-      !mobileDrawer.contains(e.target) &&
-      !mobileMenuBtn.contains(e.target)) {
-      closeMobileDrawer();
-    }
-  });
-
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (modal.classList.contains('open')) closeDetailModal();
-    else if (mobileDrawer.classList.contains('open')) closeMobileDrawer();
   });
 
   const toastEl = document.getElementById('toast');
