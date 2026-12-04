@@ -10,29 +10,25 @@
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Urbanist:wght@400;500;600;700;800&display=block" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <script>
     (function () {
       try {
-        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var isRoot = location.pathname === '/' || /\/index\.html?$/i.test(location.pathname);
-        if (isRoot) {
-          document.documentElement.classList.add('curtain-pending', 'curtain-lock');
-          if (reduced) document.documentElement.classList.add('curtain-reduced');
-        }
+        document.documentElement.classList.add('curtain-pending', 'curtain-lock');
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=20261204-6" />
+  <link rel="stylesheet" href="css/styles.css?v=20261204-7" />
   <link rel="stylesheet" href="css/lenis.css" />
 </head>
 <body>
-  <!-- Telha Clarke-Inspired Two-Stage Curtain Preloader -->
+  <!-- Continuous Flip-Letter Preloader -> Hero Transition -->
   <div class="curtain-preloader" id="curtainPreloader">
+    <div class="curtain-backdrop" id="curtainBackdrop" aria-hidden="true"></div>
     <div class="curtain-lockup" id="curtainLockup" aria-label="Rishabh Gupta">
-      <div class="curtain-line" aria-hidden="true"><span class="curtain-letter-wrap"><span class="curtain-letter">R</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">I</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">S</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">H</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">A</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">B</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">H</span></span></div>
-      <div class="curtain-line" aria-hidden="true"><span class="curtain-letter-wrap"><span class="curtain-letter">G</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">U</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">P</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">T</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">A</span></span></div>
+      <div class="curtain-line" id="curtainLineFirst" aria-hidden="true"><span class="curtain-letter-wrap"><span class="curtain-letter">R</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">I</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">S</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">H</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">A</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">B</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">H</span></span></div>
+      <div class="curtain-line" id="curtainLineLast" aria-hidden="true"><span class="curtain-letter-wrap"><span class="curtain-letter">G</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">U</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">P</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">T</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">A</span></span></div>
       <span class="curtain-rule" id="curtainRule" aria-hidden="true"></span>
     </div>
   </div>
@@ -43,9 +39,8 @@
          ============================================================ -->
     <section id="hero" class="hero-banner" aria-label="Rishabh Gupta">
       <div class="hero-banner-band">
-        <h1 class="hero-banner-text">
-          RISHABH GUPTA
-          <span class="visually-hidden"> &mdash; Web Developer, Mumbai</span>
+        <h1 class="hero-banner-text" id="heroBannerText">
+          <span class="hero-banner-word" id="heroWordFirst">RISHABH</span> <span class="hero-banner-word" id="heroWordLast">GUPTA</span><span class="visually-hidden"> &mdash; Web Developer, Mumbai</span>
         </h1>
       </div>
 
@@ -438,7 +433,7 @@
   <script src="js/vendor/lenis.min.js"></script>
   <script src="js/vendor/gsap.min.js"></script>
   <script src="js/vendor/ScrollTrigger.min.js"></script>
-  <script src="js/data.js?v=20261204-6"></script>
-  <script src="js/main.js?v=20261204-6"></script>
+  <script src="js/data.js?v=20261204-7"></script>
+  <script src="js/main.js?v=20261204-7"></script>
 </body>
 </html>

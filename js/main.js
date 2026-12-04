@@ -9,16 +9,53 @@
   document.addEventListener('DOMContentLoaded', () => window.scrollTo(0, 0));
 
   /* ============================================================
-     0. CURTAIN PRELOADER — FULL-SCREEN REEL EXIT
+     0. HERO BANNER FIT & CONTINUOUS FLIP PRELOADER
      ============================================================ */
   const htmlEl = document.documentElement;
   const curtain = document.getElementById('curtainPreloader');
+  const curtainBackdrop = document.getElementById('curtainBackdrop');
   const curtainLockup = document.getElementById('curtainLockup');
+  const curtainLineFirst = document.getElementById('curtainLineFirst');
+  const curtainLineLast = document.getElementById('curtainLineLast');
+  const curtainRule = document.getElementById('curtainRule');
+  const bannerText = document.getElementById('heroBannerText') || document.querySelector('.hero-banner-text');
+  const heroWordFirst = document.getElementById('heroWordFirst');
+  const heroWordLast = document.getElementById('heroWordLast');
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+  let lenis = null;
+
+  function fitBanner() {
+    if (!bannerText) return;
+    const band = bannerText.parentElement;
+    if (!band) return;
+    const styles = window.getComputedStyle(bannerText);
+    const pad = (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0);
+    const avail = band.clientWidth - pad;
+    if (avail <= 0) return;
+
+    bannerText.style.fontSize = '100px';
+    const measure = bannerText.getBoundingClientRect().width - pad;
+    if (!measure) return;
+    bannerText.style.fontSize = (100 * avail / measure).toFixed(2) + 'px';
+  }
+
+  fitBanner();
+
+  function getWordRangeRect(wordEl) {
+    if (!wordEl) return null;
+    if (wordEl.firstChild && typeof document.createRange === 'function') {
+      const range = document.createRange();
+      range.selectNodeContents(wordEl);
+      const rect = range.getBoundingClientRect();
+      if (rect && rect.width > 0) return rect;
+    }
+    return wordEl.getBoundingClientRect();
+  }
 
   function revealHeroImmediately() {
-    htmlEl.classList.remove('curtain-pending', 'curtain-lock');
+    htmlEl.classList.remove('curtain-pending', 'curtain-lock', 'curtain-reduced');
+    if (bannerText) bannerText.classList.add('is-landed');
     document.body.classList.add('hero-ready');
     if (curtain) {
       curtain.setAttribute('aria-hidden', 'true');
@@ -50,114 +87,297 @@
     return letters;
   }
 
+  // Align each preloader letter's gradient slice with the hero banner's horizontal gradient
+  function syncCurtainGradient() {
+    if (!curtainLineFirst || !curtainLineLast || !bannerText || !heroWordFirst || !heroWordLast) return;
+    const heroRect = bannerText.getBoundingClientRect();
+    const h1 = getWordRangeRect(heroWordFirst);
+    const h2 = getWordRangeRect(heroWordLast);
+    if (!heroRect.width || !h1 || !h2 || !h1.width || !h2.width) return;
+
+    const u1Start = (h1.left - heroRect.left) / heroRect.width;
+    const u1Width = h1.width / heroRect.width;
+    const u2Start = (h2.left - heroRect.left) / heroRect.width;
+    const u2Width = h2.width / heroRect.width;
+
+    [
+      { line: curtainLineFirst, wordStart: u1Start, wordSpan: u1Width },
+      { line: curtainLineLast, wordStart: u2Start, wordSpan: u2Width }
+    ].forEach(({ line, wordStart, wordSpan }) => {
+      const lineRect = line.getBoundingClientRect();
+      if (!lineRect.width) return;
+      const wraps = Array.from(line.querySelectorAll('.curtain-letter-wrap'));
+      wraps.forEach((wrap) => {
+        const letter = wrap.querySelector('.curtain-letter');
+        if (!letter) return;
+        const wRect = wrap.getBoundingClientRect();
+        if (!wRect.width) return;
+        const t = (wRect.left - lineRect.left) / lineRect.width;
+        const tw = wRect.width / lineRect.width;
+        const uStart = wordStart + t * wordSpan;
+        const uWidth = tw * wordSpan;
+        const bgWidthPx = (2.6 / uWidth) * wRect.width;
+        const bgOffsetXPx = -(uStart / uWidth) * wRect.width;
+        letter.style.backgroundSize = `${bgWidthPx.toFixed(2)}px 100%`;
+        letter.style.backgroundPosition = `${bgOffsetXPx.toFixed(2)}px 50%`;
+      });
+    });
+  }
+
   function finishCurtain() {
     if (!curtain) return;
+    if (bannerText) bannerText.classList.add('is-landed');
     curtain.classList.add('is-done');
     curtain.style.willChange = 'auto';
     htmlEl.classList.remove('curtain-pending', 'curtain-lock', 'curtain-reduced');
     window.scrollTo(0, 0);
     document.body.classList.add('hero-ready');
+    fitBanner();
     document.dispatchEvent(new CustomEvent('curtaincomplete'));
     if (lenis && typeof lenis.resize === 'function') lenis.resize();
     if (window.ScrollTrigger) window.ScrollTrigger.refresh();
   }
 
-  // Reduced motion still gets the curtain — it arrives and leaves quietly
-  function runReducedCurtain() {
-    if (!curtain) return;
-    curtain.setAttribute('aria-hidden', 'false');
-    splitCurtainLetters().forEach((letter) => letter.classList.add('is-in'));
-    const rule = document.getElementById('curtainRule');
-    if (rule) rule.classList.add('is-in');
-
-    setTimeout(() => {
-      curtain.classList.add('is-reduced-exiting');
-      setTimeout(finishCurtain, 430);
-    }, 700);
-  }
-
   function runCurtainPreloader() {
     const armed = htmlEl.classList.contains('curtain-pending') && curtain;
-    if (!armed) {
+    if (!armed || !curtainLineFirst || !curtainLineLast || !bannerText || !heroWordFirst || !heroWordLast) {
       revealHeroImmediately();
       return;
     }
 
-    if (htmlEl.classList.contains('curtain-reduced') || motionQuery.matches) {
-      runReducedCurtain();
-      return;
-    }
-
+    htmlEl.classList.add('curtain-js');
     const letters = splitCurtainLetters();
     const startTime = performance.now();
-    let assetsReady = false;
-    let exited = false;
+    let transitioned = false;
+    let finished = false;
 
-    // Preload the display font during the curtain window
-    const fontReady = (document.fonts && document.fonts.ready)
-      ? document.fonts.ready.catch(() => {})
-      : Promise.resolve();
+    const SAFETY_TIMEOUT_MS = 5800;
+    const HOLD_TOTAL_MS = 2950;
+    const FLIP_DURATION_S = 0.72;
+    const FLIP_STAGGER_S = 0.065;
+    const MOVE_DURATION_S = 0.92;
 
-    fontReady.then(() => {
-      assetsReady = true;
-    });
+    const safetyTimer = setTimeout(() => {
+      if (!finished) {
+        finished = true;
+        revealHeroImmediately();
+      }
+    }, SAFETY_TIMEOUT_MS);
 
-    // T+150ms: animate letters y: 110% -> 0%, 620ms, stagger 45ms across both lines
-    const LETTER_START_MS = 150;
-    const STAGGER_MS = 45;
-    const LETTER_DURATION_MS = 620;
-    const HOLD_START_MS = 1000;
-    const HOLD_MS = 450;
-    const curtainRule = document.getElementById('curtainRule');
-    const EXIT_TARGET_MS = HOLD_START_MS + HOLD_MS; // T+1450ms
-    const HARD_CAP_MS = 2000;
-    const EXIT_DURATION_MS = 950;
-    const HERO_OVERLAP_MS = Math.round(EXIT_DURATION_MS * 0.4); // ~380ms into exit
-
-    // Force initial layout before triggering transitions
-    void curtain.offsetHeight;
-
-    setTimeout(() => {
-      letters.forEach((letter, idx) => {
-        letter.classList.add('is-animating');
-        letter.style.transitionDelay = `${idx * STAGGER_MS}ms`;
-        letter.classList.add('is-in');
-        setTimeout(() => {
-          letter.classList.remove('is-animating');
-          letter.style.transitionDelay = '';
-        }, idx * STAGGER_MS + LETTER_DURATION_MS + 60);
-      });
-    }, LETTER_START_MS);
-
-    // The only red on the curtain: a 1px rule drawing under the lockup
-    setTimeout(() => {
-      if (curtainRule) curtainRule.classList.add('is-in');
-    }, HOLD_START_MS);
-
-    function startExit() {
-      if (exited) return;
-      exited = true;
-
-      curtain.setAttribute('aria-hidden', 'true');
-      curtain.classList.add('is-exiting');
-
-      // Hero entrance begins ~40% into curtain exit
-      setTimeout(() => {
-        document.body.classList.add('hero-ready');
-      }, HERO_OVERLAP_MS);
-
-      // The whole slab — lockup included — leaves as one full-screen exit.
-      setTimeout(finishCurtain, EXIT_DURATION_MS + 30);
+    function waitForDisplayFont() {
+      if (!document.fonts || !document.fonts.ready) return Promise.resolve();
+      const fontLoad = typeof document.fonts.load === 'function'
+        ? document.fonts.load('400 100px "Bebas Neue"', 'RISHABHGUPTA').catch(() => {})
+        : Promise.resolve();
+      return Promise.race([
+        Promise.all([fontLoad, document.fonts.ready.catch(() => {})]),
+        new Promise((resolve) => setTimeout(resolve, 950))
+      ]);
     }
 
-    // Wait until T+1450ms (450ms stillness hold) AND assetsReady, capped at 2.2s hard limit
-    const pollReady = setInterval(() => {
-      const elapsed = performance.now() - startTime;
-      if ((elapsed >= EXIT_TARGET_MS && assetsReady) || elapsed >= HARD_CAP_MS) {
-        clearInterval(pollReady);
-        startExit();
+    function launchTransition() {
+      if (transitioned || finished) return;
+      transitioned = true;
+
+      fitBanner();
+
+      const c1 = curtainLineFirst.getBoundingClientRect();
+      const c2 = curtainLineLast.getBoundingClientRect();
+      const heroRect = bannerText.getBoundingClientRect();
+      const r1 = getWordRangeRect(heroWordFirst);
+      const r2 = getWordRangeRect(heroWordLast);
+
+      if (!c1.width || !c2.width || !heroRect.height || !r1 || !r2 || !r1.width || !r2.width) {
+        clearTimeout(safetyTimer);
+        finished = true;
+        finishCurtain();
+        return;
       }
-    }, 30);
+
+      const scale1 = r1.width / c1.width;
+      const scale2 = r2.width / c2.width;
+      const dx1 = (r1.left + r1.width / 2) - (c1.left + c1.width / 2);
+      const dy1 = (heroRect.top + heroRect.height / 2) - (c1.top + c1.height / 2);
+      const dx2 = (r2.left + r2.width / 2) - (c2.left + c2.width / 2);
+      const dy2 = (heroRect.top + heroRect.height / 2) - (c2.top + c2.height / 2);
+
+      curtain.classList.add('is-exiting');
+      curtain.setAttribute('aria-hidden', 'true');
+
+      const completeAll = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(safetyTimer);
+        finishCurtain();
+      };
+
+      if (typeof window.gsap !== 'undefined') {
+        const tl = window.gsap.timeline({ onComplete: completeAll });
+
+        if (curtainRule) {
+          tl.to(curtainRule, {
+            scaleX: 0,
+            opacity: 0,
+            transformOrigin: 'right center',
+            duration: 0.22,
+            ease: 'power2.in'
+          }, 0);
+        }
+
+        // Separate horizontal spread slightly earlier so RISHABH and GUPTA never collide mid-arc
+        tl.to(curtainLineFirst, {
+          x: dx1,
+          duration: MOVE_DURATION_S * 0.88,
+          ease: 'power3.inOut',
+          force3D: true
+        }, 0.04);
+
+        tl.to(curtainLineFirst, {
+          y: dy1,
+          scale: scale1,
+          duration: MOVE_DURATION_S,
+          ease: 'expo.inOut',
+          force3D: true
+        }, 0.04);
+
+        tl.to(curtainLineLast, {
+          x: dx2,
+          duration: MOVE_DURATION_S * 0.88,
+          ease: 'power3.out',
+          force3D: true
+        }, 0.04);
+
+        tl.to(curtainLineLast, {
+          y: dy2,
+          scale: scale2,
+          duration: MOVE_DURATION_S,
+          ease: 'expo.inOut',
+          force3D: true
+        }, 0.08);
+
+        if (curtainBackdrop) {
+          tl.to(curtainBackdrop, {
+            opacity: 0,
+            duration: 0.52,
+            ease: 'power2.inOut'
+          }, 0.36);
+        }
+
+        tl.call(() => {
+          document.body.classList.add('hero-ready');
+        }, null, 0.44);
+      } else {
+        // Fallback if GSAP failed to load
+        const dur = MOVE_DURATION_S * 1000;
+        const easing = 'cubic-bezier(0.76, 0, 0.24, 1)';
+        if (curtainRule && curtainRule.animate) {
+          curtainRule.animate(
+            [{ transform: 'scaleX(1)', opacity: 1 }, { transform: 'scaleX(0)', opacity: 0 }],
+            { duration: 240, easing: 'ease-in', fill: 'forwards' }
+          );
+        }
+        curtainLineFirst.animate(
+          [
+            { transform: 'translate3d(0, 0, 0) scale(1)' },
+            { transform: `translate3d(${dx1}px, ${dy1}px, 0) scale(${scale1})` }
+          ],
+          { duration: dur, delay: 40, easing, fill: 'forwards' }
+        );
+        const lastAnim = curtainLineLast.animate(
+          [
+            { transform: 'translate3d(0, 0, 0) scale(1)' },
+            { transform: `translate3d(${dx2}px, ${dy2}px, 0) scale(${scale2})` }
+          ],
+          { duration: dur, delay: 40, easing, fill: 'forwards' }
+        );
+        if (curtainBackdrop && curtainBackdrop.animate) {
+          curtainBackdrop.animate(
+            [{ opacity: 1 }, { opacity: 0 }],
+            { duration: 520, delay: 360, easing: 'ease-in-out', fill: 'forwards' }
+          );
+        }
+        setTimeout(() => document.body.classList.add('hero-ready'), 440);
+        lastAnim.onfinish = completeAll;
+      }
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!transitioned && !finished) {
+          fitBanner();
+          syncCurtainGradient();
+        }
+      }).catch(() => {});
+    }
+
+    waitForDisplayFont().then(() => {
+      if (finished) return;
+      fitBanner();
+      syncCurtainGradient();
+
+      // Double rAF guarantees initial unflipped state paints cleanly before flipping in
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (finished) return;
+          const flipTotalMs = ((letters.length - 1) * FLIP_STAGGER_S + FLIP_DURATION_S) * 1000;
+
+          if (typeof window.gsap !== 'undefined') {
+            window.gsap.set(letters, {
+              rotateX: -92,
+              yPercent: 22,
+              opacity: 0,
+              transformOrigin: '50% 60%',
+              force3D: true
+            });
+            window.gsap.to(letters, {
+              rotateX: 0,
+              yPercent: 0,
+              opacity: 1,
+              duration: FLIP_DURATION_S,
+              stagger: FLIP_STAGGER_S,
+              ease: 'power3.out',
+              force3D: true
+            });
+            if (curtainRule) {
+              window.gsap.fromTo(curtainRule,
+                { scaleX: 0, opacity: 1, transformOrigin: 'left center' },
+                { scaleX: 1, duration: 0.75, delay: 0.95, ease: 'power2.out' }
+              );
+            }
+          } else {
+            letters.forEach((letter, idx) => {
+              if (letter.animate) {
+                const anim = letter.animate(
+                  [
+                    { transform: 'rotateX(-92deg) translate3d(0, 22%, 0)', opacity: 0 },
+                    { transform: 'rotateX(0deg) translate3d(0, 0, 0)', opacity: 1 }
+                  ],
+                  {
+                    duration: FLIP_DURATION_S * 1000,
+                    delay: idx * FLIP_STAGGER_S * 1000,
+                    easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+                    fill: 'forwards'
+                  }
+                );
+                anim.onfinish = () => letter.classList.add('is-in');
+              } else {
+                letter.classList.add('is-in');
+              }
+            });
+            if (curtainRule && curtainRule.animate) {
+              curtainRule.animate(
+                [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+                { duration: 750, delay: 950, easing: 'ease-out', fill: 'forwards' }
+              );
+            }
+          }
+
+          const elapsed = performance.now() - startTime;
+          const remainingToTarget = Math.max(flipTotalMs + 650, HOLD_TOTAL_MS - elapsed);
+          setTimeout(launchTransition, remainingToTarget);
+        });
+      });
+    });
   }
 
   runCurtainPreloader();
@@ -192,7 +412,6 @@
   /* ============================================================
      1. LENIS SMOOTH SCROLL
      ============================================================ */
-  let lenis = null;
   let lenisPausedByUi = false;
   let lenisRafId = 0;
 
@@ -286,27 +505,8 @@
   }
 
   /* ============================================================
-     1B. HERO BANNER — FIT THE NAME TO THE VIEWPORT WIDTH
+     1B. HERO BANNER — KEEP NAME FIT ON FONTS / RESIZE
      ============================================================ */
-  const bannerText = document.querySelector('.hero-banner-text');
-
-  function fitBanner() {
-    if (!bannerText) return;
-    const band = bannerText.parentElement;
-    if (!band) return;
-    const styles = window.getComputedStyle(bannerText);
-    const pad = (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0);
-    const avail = band.clientWidth - pad;
-    if (avail <= 0) return;
-
-    bannerText.style.fontSize = '100px';
-    const measure = bannerText.getBoundingClientRect().width - pad;
-    if (!measure) return;
-    bannerText.style.fontSize = (100 * avail / measure).toFixed(2) + 'px';
-  }
-
-  fitBanner();
-
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(fitBanner).catch(() => {});
   }
@@ -317,6 +517,11 @@
     bannerResizeTimer = setTimeout(fitBanner, 150);
   });
   window.addEventListener('load', fitBanner);
+
+  if (typeof window.ResizeObserver === 'function' && bannerText && bannerText.parentElement) {
+    const bandObserver = new window.ResizeObserver(() => fitBanner());
+    bandObserver.observe(bannerText.parentElement);
+  }
 
   /* ============================================================
      3. DIRECTIONAL REVEALS
