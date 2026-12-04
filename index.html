@@ -17,14 +17,13 @@
       try {
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var isRoot = location.pathname === '/' || /\/index\.html?$/i.test(location.pathname);
-        var played = sessionStorage.getItem('rg_curtain_played') === '1';
-        if (!reduced && isRoot && !played) {
+        if (!reduced && isRoot) {
           document.documentElement.classList.add('curtain-pending', 'curtain-lock');
         }
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=20261204-4" />
+  <link rel="stylesheet" href="css/styles.css?v=20261204-5" />
   <link rel="stylesheet" href="css/lenis.css" />
 </head>
 <body>
@@ -46,10 +45,6 @@
          HERO — ASYMMETRIC EDITORIAL REVEAL
          ============================================================ -->
     <section id="hero" class="hero-editorial" aria-label="Rishabh Gupta Portfolio">
-      <div class="hero-edge-visual" aria-hidden="true">
-        <img src="assets/cover-kuro.jpg" alt="" width="2400" height="1500" decoding="async" fetchpriority="high" />
-      </div>
-
       <div class="container hero-editorial-grid">
         <div class="hero-identity" id="heroIdentity">
           <p class="identity-role">WEB DEVELOPER &middot; CO-FOUNDER OF KURO</p>
@@ -80,21 +75,29 @@
         <p class="approach-label">01 / APPROACH</p>
         <h2 class="approach-statement" id="approachStatement">I don't do templates. Every site I ship is drawn from scratch, obsessed over pixel by pixel, and built until the thing actually feels expensive.</h2>
 
-        <div class="approach-grid">
-          <div class="approach-col reveal-item" data-reveal="up" data-stagger="0">
-            <p class="approach-col-label">01 &mdash; CRAFT</p>
-            <p class="approach-col-copy">Most portfolios are a screenshot and a paragraph. I work in the browser &mdash; type, spacing, motion, load time &mdash; because those are the parts people feel before they can name them. If it doesn't hold at 390px, it isn't finished.</p>
-          </div>
-          <div class="approach-col reveal-item" data-reveal="up" data-stagger="1">
-            <p class="approach-col-label">02 &mdash; RANGE</p>
-            <p class="approach-col-copy">Luxury interiors in Mumbai. A strength gym in Mulund. A studio I co-founded. Different industries, one standard: the site has to look like the business is already winning.</p>
-          </div>
-          <div class="approach-col reveal-item" data-reveal="up" data-stagger="2">
-            <p class="approach-col-label">03 &mdash; RESULTS</p>
-            <p class="approach-col-copy">Then I make it earn. Campaigns, landing pages, AI replies on WhatsApp at 11pm. A beautiful site that doesn't convert is decoration, and I'm not in the decoration business.</p>
-          </div>
-        </div>
+      </div>
 
+      <div class="approach-pin" id="approachPin">
+        <div class="approach-stage" id="approachStage">
+          <article class="approach-card reveal-item" data-index="0" data-reveal="up">
+            <span class="approach-card-num" aria-hidden="true">01</span>
+            <h3 class="approach-card-title">Craft</h3>
+            <p class="approach-card-body">Most portfolios are a screenshot and a paragraph. I work in the browser &mdash; type, spacing, motion, load time &mdash; because those are the parts people feel before they can name them. If it doesn't hold at 390px, it isn't finished.</p>
+          </article>
+          <article class="approach-card approach-card--invert reveal-item" data-index="1" data-reveal="up">
+            <span class="approach-card-num" aria-hidden="true">02</span>
+            <h3 class="approach-card-title">Range</h3>
+            <p class="approach-card-body">Luxury interiors in Mumbai. A strength gym in Mulund. A studio I co-founded. Different industries, one standard: the site has to look like the business is already winning.</p>
+          </article>
+          <article class="approach-card reveal-item" data-index="2" data-reveal="up">
+            <span class="approach-card-num" aria-hidden="true">03</span>
+            <h3 class="approach-card-title">Results</h3>
+            <p class="approach-card-body">Then I make it earn. Campaigns, landing pages, AI replies on WhatsApp at 11pm. A beautiful site that doesn't convert is decoration, and I'm not in the decoration business.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="container">
         <div class="approach-capabilities reveal-item" data-reveal="up">
           <span>SITES</span>
           <span>BRAND</span>
@@ -436,7 +439,7 @@
   <script src="js/vendor/lenis.min.js"></script>
   <script src="js/vendor/gsap.min.js"></script>
   <script src="js/vendor/ScrollTrigger.min.js"></script>
-  <script src="js/data.js?v=20261204-4"></script>
-  <script src="js/main.js?v=20261204-4"></script>
+  <script src="js/data.js?v=20261204-5"></script>
+  <script src="js/main.js?v=20261204-5"></script>
 </body>
 </html>

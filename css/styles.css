@@ -134,10 +134,11 @@ html.curtain-pending .curtain-preloader {
   align-items: center;
   text-align: center;
   font-family: var(--display);
-  font-size: clamp(4rem, 17vw, 14.7rem);
+  width: 100%;
+  font-size: clamp(5rem, min(31vw, 46vh), 34rem);
   font-weight: 400;
-  line-height: 0.86;
-  letter-spacing: 0.02em;
+  line-height: 0.82;
+  letter-spacing: 0.015em;
   text-transform: uppercase;
   user-select: none;
 }
@@ -222,11 +223,41 @@ html.curtain-pending .curtain-preloader {
   text-decoration: none;
   color: var(--ink);
   white-space: nowrap;
-  transition: opacity 200ms linear;
 }
 
-html.curtain-pending .brand-mark:not(.is-in) {
-  opacity: 0;
+/* Brand fill: the single permitted gradient on the site */
+.curtain-lockup .curtain-letter,
+.brand-mark {
+  background-image: linear-gradient(
+    100deg,
+    #4b0b04 0%,
+    #881f14 16%,
+    #ff4c39 34%,
+    #c81f0d 48%,
+    #0a0a0a 62%,
+    #ff4c39 80%,
+    #881f14 100%
+  );
+  background-size: 260% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.brand-mark {
+  animation: brand-drift 8s linear infinite alternate;
+}
+
+@keyframes brand-drift {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .curtain-lockup .curtain-letter,
+  .brand-mark { color: var(--ink); -webkit-text-fill-color: var(--ink); }
 }
 
 main {
@@ -247,27 +278,6 @@ main {
   position: relative;
   overflow: hidden;
   background: var(--paper);
-}
-
-.hero-edge-visual {
-  position: absolute;
-  top: 34%;
-  right: 0;
-  width: clamp(240px, 28vw, 400px);
-  height: auto;
-  aspect-ratio: 16 / 10;
-  z-index: 1;
-  pointer-events: none;
-  border-radius: var(--radius-media);
-  overflow: hidden;
-  border: 1px solid var(--line-soft);
-}
-
-.hero-edge-visual img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
 }
 
 .hero-editorial-grid {
@@ -314,16 +324,17 @@ main {
 }
 
 .hero-statement-col {
-  grid-column: 1;
+  grid-column: 1 / -1;
   grid-row: 2;
   align-self: end;
   padding-bottom: 0;
 }
 
 .hero-statement {
+  max-width: 15ch;
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(3.5rem, min(15vw, 19.5vh), 11rem);
+  font-size: clamp(3.5rem, min(19vw, 24vh), 14rem);
   line-height: 0.9;
   letter-spacing: 0.01em;
   text-transform: uppercase;
@@ -512,41 +523,103 @@ body.hero-ready .hero-bottom-rule {
   opacity: calc(0.22 + 0.78 * var(--word-alpha));
 }
 
-.approach-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 48px;
-  margin-top: 72px;
-  padding-top: 32px;
-  border-top: 1px solid var(--line);
-}
-
-.approach-col-label {
+/* Pinned stacking cards */
+.approach-pin {
   position: relative;
-  padding-left: 14px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
+  margin-top: 72px;
+  background: var(--paper-warm);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
 }
 
-.approach-col-label::before {
-  content: '';
+.approach-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 48px 32px;
+}
+
+.approach-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 40px;
+  min-height: 380px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--white);
+}
+
+.approach-card-num {
   position: absolute;
-  left: 0;
-  top: 0.45em;
-  width: 7px;
-  height: 1px;
-  background: var(--red);
+  top: 20px;
+  right: 32px;
+  font-family: var(--display);
+  font-size: clamp(4rem, 9vw, 9rem);
+  font-weight: 400;
+  line-height: 0.8;
+  color: var(--blush-3);
+  user-select: none;
 }
 
-.approach-col-copy {
-  margin-top: 14px;
-  max-width: 34ch;
+.approach-card-title {
+  margin-top: auto;
+  padding-right: 8ch;
+  font-family: var(--display);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.approach-card-body {
+  margin-top: 18px;
+  max-width: 46ch;
   font-size: 17px;
   line-height: 1.6;
   color: var(--ink-soft);
+}
+
+.approach-card--invert {
+  background: var(--red-deep);
+  border-color: var(--red-deep);
+}
+
+.approach-card--invert .approach-card-title,
+.approach-card--invert .approach-card-body {
+  color: var(--paper);
+}
+
+.approach-card--invert .approach-card-num {
+  color: var(--blush-4);
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .approach-pin {
+    height: 100vh;
+  }
+
+  .approach-stage {
+    display: block;
+    height: 100%;
+    padding: 0;
+  }
+
+  .approach-card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(720px, 60vw);
+    transform: translate(-50%, -50%);
+  }
+
+  .approach-card[data-index="0"] { z-index: 1; }
+  .approach-card[data-index="1"] { z-index: 2; }
+  .approach-card[data-index="2"] { z-index: 3; }
 }
 
 .approach-capabilities {
@@ -1848,10 +1921,6 @@ body.hero-ready .hero-bottom-rule {
     flex-wrap: wrap;
   }
 
-  .hero-edge-visual {
-    display: none;
-  }
-
   .work-header {
     gap: 12px;
   }
@@ -1957,6 +2026,10 @@ body.hero-ready .hero-bottom-rule {
     animation: none !important;
   }
 
+  .brand-mark {
+    animation: none !important;
+  }
+
   .reveal-item {
     opacity: 1 !important;
     transform: none !important;
@@ -1973,9 +2046,8 @@ body.hero-ready .hero-bottom-rule {
 }
 
 @media (max-width: 1023px) {
-  .approach-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
+  .approach-pin {
+    margin-top: 48px;
   }
 
   .approach-statement {
@@ -1988,9 +2060,30 @@ body.hero-ready .hero-bottom-rule {
     --section-y: 72px;
   }
 
-  .approach-grid {
-    margin-top: 48px;
-    padding-top: 26px;
+  .curtain-lockup {
+    font-size: clamp(3.5rem, 30vw, 9rem);
+  }
+
+  .approach-pin {
+    margin-top: 40px;
+  }
+
+  .approach-stage {
+    padding: 32px 16px;
+  }
+
+  .approach-card {
+    padding: 28px 24px 56px;
+    min-height: 0;
+  }
+
+  .approach-card-title {
+    padding-right: 6ch;
+  }
+
+  .approach-card-num {
+    top: 14px;
+    right: 20px;
   }
 
   .approach-capabilities {

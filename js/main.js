@@ -3,8 +3,13 @@
 
   const CONFIG = window.PORTFOLIO_CONFIG || {};
 
+  // Every load starts at the top; never restore a previous scroll position
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.scrollTo(0, 0);
+  document.addEventListener('DOMContentLoaded', () => window.scrollTo(0, 0));
+
   /* ============================================================
-     0. TELHA CLARKE TWO-STAGE CURTAIN PRELOADER + HERO HANDOFF
+     0. CURTAIN PRELOADER — FULL-SCREEN REEL EXIT
      ============================================================ */
   const htmlEl = document.documentElement;
   const curtain = document.getElementById('curtainPreloader');
@@ -52,24 +57,17 @@
       return;
     }
 
-    const savedScrollY = window.scrollY || 0;
     const letters = splitCurtainLetters();
     const startTime = performance.now();
     let assetsReady = false;
     let exited = false;
 
-    // Preload hero critical font + edge visual during the curtain window
+    // Preload the display font during the curtain window
     const fontReady = (document.fonts && document.fonts.ready)
       ? document.fonts.ready.catch(() => {})
       : Promise.resolve();
-    const heroImgReady = new Promise((resolve) => {
-      const img = new Image();
-      img.onload = resolve;
-      img.onerror = resolve;
-      img.src = 'assets/editorial-01.jpg';
-    });
 
-    Promise.all([fontReady, heroImgReady]).then(() => {
+    fontReady.then(() => {
       assetsReady = true;
     });
 
@@ -109,7 +107,6 @@
       if (exited) return;
       exited = true;
 
-      try { sessionStorage.setItem('rg_curtain_played', '1'); } catch (e) {}
       curtain.setAttribute('aria-hidden', 'true');
       curtain.classList.add('is-exiting');
 
@@ -123,69 +120,17 @@
         }, 1100);
       }, HERO_OVERLAP_MS);
 
-      // FLIP: the lockup detaches from the lifting curtain and lands as the header wordmark
-      const brandMark = document.querySelector('.brand-mark');
-      let flipSource = null;
-
-      if (curtainLockup && brandMark) {
-        const source = curtainLockup.getBoundingClientRect();
-        const target = brandMark.getBoundingClientRect();
-        const measurable = source.width > 0 && source.height > 0 && target.height > 0;
-        const scale = measurable ? target.height / source.height : 0.22;
-        const dx = measurable ? target.left - source.left : 32 - source.left;
-        const dy = measurable ? target.top - source.top : 24 - source.top;
-
-        flipSource = source;
-        curtainLockup.style.position = 'fixed';
-        curtainLockup.style.left = `${source.left}px`;
-        curtainLockup.style.top = `${source.top}px`;
-        curtainLockup.style.width = `${source.width}px`;
-        curtainLockup.style.height = `${source.height}px`;
-        curtainLockup.style.margin = '0';
-        curtainLockup.style.zIndex = '10000';
-        curtainLockup.style.transformOrigin = 'top left';
-        curtainLockup.style.pointerEvents = 'none';
-        curtainLockup.style.transition =
-          `transform ${EXIT_DURATION_MS}ms cubic-bezier(0.76, 0, 0.24, 1), opacity 190ms linear`;
-        document.body.appendChild(curtainLockup);
-        void curtainLockup.offsetWidth;
-        curtainLockup.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
-
-        // Cross-fade at 80% of the travel tween
-        setTimeout(() => {
-          curtainLockup.style.opacity = '0';
-          brandMark.classList.add('is-in');
-        }, Math.round(EXIT_DURATION_MS * 0.8));
-
-        setTimeout(() => {
-          curtainLockup.style.display = 'none';
-        }, EXIT_DURATION_MS + 80);
-
-        window.addEventListener('resize', () => {
-          if (!flipSource || !brandMark) return;
-          const next = brandMark.getBoundingClientRect();
-          if (!next.height) return;
-          curtainLockup.style.transition =
-            'transform 300ms cubic-bezier(0.76, 0, 0.24, 1), opacity 190ms linear';
-          curtainLockup.style.transform =
-            `translate3d(${next.left - flipSource.left}px, ${next.top - flipSource.top}px, 0) ` +
-            `scale(${next.height / flipSource.height})`;
-        });
-      } else if (brandMark) {
-        brandMark.classList.add('is-in');
-      }
-
-      // Clean up after 950ms exit completes, release scroll lock & restore position
+      // The whole slab — lockup included — leaves as one full-screen exit.
+      // Clean up after the 950ms exit completes, release the scroll lock, land at the top.
       setTimeout(() => {
         curtain.classList.add('is-done');
         curtain.style.willChange = 'auto';
         htmlEl.classList.remove('curtain-pending', 'curtain-lock');
-        if (savedScrollY > 0) {
-          window.scrollTo(0, savedScrollY);
-        }
+        window.scrollTo(0, 0);
         if (typeof lenis !== 'undefined' && lenis && typeof lenis.resize === 'function') {
           lenis.resize();
         }
+        if (window.ScrollTrigger) window.ScrollTrigger.refresh();
       }, EXIT_DURATION_MS + 30);
     }
 
@@ -201,13 +146,11 @@
 
   runCurtainPreloader();
 
-  // Never flash curtain on back/forward navigation or client-side hash changes
+  // The one skip case: bfcache restore
   window.addEventListener('pageshow', (e) => {
-    if (e.persisted) revealHeroImmediately();
-  });
-  window.addEventListener('popstate', () => {
-    if (sessionStorage.getItem('rg_curtain_played') === '1') {
+    if (e.persisted) {
       revealHeroImmediately();
+      window.scrollTo(0, 0);
     }
   });
 
@@ -411,15 +354,22 @@
     if (!words.length) return;
 
     window.gsap.registerPlugin(window.ScrollTrigger);
+
+    // Very wide screens can leave the block shorter than 60% of the viewport —
+    // cap the end there so start/end can never invert.
+    const isShortBlock = approachStatement.offsetHeight < window.innerHeight * 0.6;
+    const endPoint = isShortBlock ? 'bottom 20%' : 'bottom 15%';
+
     approachTween = window.gsap.fromTo(words, { '--word-alpha': 0 }, {
       '--word-alpha': 1,
       ease: 'none',
       stagger: 0.08,
       scrollTrigger: {
         trigger: approachStatement,
-        start: 'top 78%',
-        end: 'bottom 55%',
-        scrub: 0.6
+        start: 'top 85%',
+        end: endPoint,
+        scrub: 0.8,
+        invalidateOnRefresh: true
       }
     });
   }
@@ -453,7 +403,7 @@
     approachResizeTimer = setTimeout(() => {
       buildApproachStatement();
       window.ScrollTrigger.refresh();
-    }, 200);
+    }, 150);
   });
 
   if (typeof motionQuery.addEventListener === 'function') {
@@ -462,6 +412,65 @@
       else buildApproachStatement();
     });
   }
+
+  /* ============================================================
+     3A2. APPROACH — PINNED STACKING CARDS
+     ============================================================ */
+  const approachPin = document.getElementById('approachPin');
+  const approachStage = document.getElementById('approachStage');
+  const approachCards = Array.from(document.querySelectorAll('.approach-card'));
+  let approachMedia = null;
+
+  function initApproachPin() {
+    if (!hasScrollMotion || !approachPin || !approachStage || approachCards.length !== 3) return null;
+
+    window.gsap.registerPlugin(window.ScrollTrigger);
+    if (approachMedia) approachMedia.revert();
+    approachMedia = window.gsap.matchMedia();
+
+    approachMedia.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
+      const [cardOne, cardTwo, cardThree] = approachCards;
+
+      // Clear the CSS reveal state — the pinned stack owns opacity and transform here
+      approachCards.forEach((card) => { card.style.transition = 'none'; });
+      window.gsap.set(approachCards, { opacity: 1, scale: 1, y: 0, xPercent: -50, yPercent: -50 });
+      window.gsap.set([cardTwo, cardThree], { yPercent: 175 });
+
+      const stack = window.gsap.timeline({
+        defaults: { ease: 'none', duration: 0.5 },
+        scrollTrigger: {
+          trigger: approachPin,
+          start: 'top top',
+          end: '+=200%',
+          scrub: 0.6,
+          pin: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true
+        }
+      });
+
+      stack
+        .to(cardTwo, { yPercent: -50 }, 0)
+        .to(cardOne, { scale: 0.94, opacity: 0.55, y: -32 }, 0)
+        .to(cardThree, { yPercent: -50 }, 0.5)
+        .to(cardTwo, { scale: 0.94, opacity: 0.55, y: -32 }, 0.5);
+
+      return () => {
+        stack.scrollTrigger && stack.scrollTrigger.kill();
+        stack.kill();
+        approachCards.forEach((card) => { card.style.transition = ''; });
+        window.gsap.set(approachCards, { clearProps: 'all' });
+      };
+    });
+
+    return approachMedia;
+  }
+
+  initApproachPin();
+
+  window.addEventListener('load', () => {
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+  });
 
   /* ============================================================
      3B. SELECTED WORK STAGE INDICATORS
