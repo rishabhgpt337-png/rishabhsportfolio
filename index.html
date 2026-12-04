@@ -10,22 +10,29 @@
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=block" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="stylesheet" href="css/styles.css?v=20261125-9" />
+  <script>
+    (function () {
+      try {
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var isRoot = location.pathname === '/' || /\/index\.html?$/i.test(location.pathname);
+        var played = sessionStorage.getItem('rg_curtain_played') === '1';
+        if (!reduced && isRoot && !played) {
+          document.documentElement.classList.add('curtain-pending', 'curtain-lock');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css?v=20261204-2" />
   <link rel="stylesheet" href="css/lenis.css" />
 </head>
 <body>
-  <!-- Custom Cinematic Preloader (initial entry only) -->
-  <div class="preloader" id="preloader" aria-hidden="true">
-    <div class="preloader-inner">
-      <p class="preloader-brand">RISHABH&rsquo;S PORTFOLIO</p>
-      <div class="preloader-meter">
-        <div class="preloader-track">
-          <div class="preloader-fill" id="preloaderFill"></div>
-        </div>
-        <span class="preloader-percent" id="preloaderPercent">0%</span>
-      </div>
+  <!-- Telha Clarke-Inspired Two-Stage Curtain Preloader -->
+  <div class="curtain-preloader" id="curtainPreloader">
+    <div class="curtain-lockup" id="curtainLockup" aria-label="Rishabh Gupta">
+      <div class="curtain-line" aria-hidden="true"><span class="curtain-letter-wrap"><span class="curtain-letter">R</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">I</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">S</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">H</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">A</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">B</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">H</span></span></div>
+      <div class="curtain-line" aria-hidden="true"><span class="curtain-letter-wrap"><span class="curtain-letter">G</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">U</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">P</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">T</span></span><span class="curtain-letter-wrap"><span class="curtain-letter">A</span></span></div>
     </div>
   </div>
 
@@ -73,50 +80,32 @@
 
   <main>
     <!-- ============================================================
-         HERO — TYPOGRAPHY-FIRST + ANIMATED ORBITAL ATMOSPHERE
+         HERO — ASYMMETRIC EDITORIAL REVEAL
          ============================================================ -->
-    <section id="hero" class="hero-section" aria-label="Rishabh's Portfolio">
-      <div class="hero-orbit-layer" id="heroOrbitLayer" aria-hidden="true">
-        <svg class="hero-orbit-svg" viewBox="0 0 1440 760" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <linearGradient id="orbitGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#3b88ff" stop-opacity="0.08" />
-              <stop offset="48%" stop-color="#8ec1ff" stop-opacity="0.65" />
-              <stop offset="100%" stop-color="#3b88ff" stop-opacity="0.06" />
-            </linearGradient>
-          </defs>
-          <g class="orbit-spin">
-            <ellipse cx="720" cy="390" rx="540" ry="138" transform="rotate(-17 720 390)" stroke="url(#orbitGrad)" stroke-width="1.15" />
-            <ellipse cx="720" cy="400" rx="690" ry="190" transform="rotate(-17 720 400)" stroke="url(#orbitGrad)" stroke-width="0.75" opacity="0.5" />
-          </g>
-          <g class="star-glint glint-1">
-            <path d="M1076 286L1079 296L1089 299L1079 302L1076 312L1073 302L1063 299L1073 296Z" fill="#e4f0ff" />
-          </g>
-          <g class="star-glint glint-2">
-            <path d="M770 164L772 171L779 173L772 175L770 182L768 175L761 173L768 171Z" fill="#cfe4ff" opacity="0.85" />
-          </g>
-        </svg>
-        <div class="hero-horizon-glow"></div>
+    <section id="hero" class="hero-editorial" aria-label="Rishabh Gupta Portfolio">
+      <div class="hero-edge-visual" aria-hidden="true">
+        <img src="assets/editorial-01.jpg" alt="" width="840" height="627" decoding="async" fetchpriority="high" />
       </div>
 
-      <div class="container hero-stage" id="heroStage">
-        <h1 class="hero-monument">
-          <span class="hero-line-sans">Rishabh&rsquo;s</span>
-          <span class="hero-line-serif">Portfolio</span>
-        </h1>
-
-        <div class="hero-tagline-row">
-          <span class="tagline-rule" aria-hidden="true"></span>
-          <p class="hero-tagline">I build things. I create things. I keep getting better.</p>
-          <span class="tagline-rule" aria-hidden="true"></span>
+      <div class="container hero-editorial-grid">
+        <div class="hero-identity" id="heroIdentity">
+          <p class="identity-name">RISHABH GUPTA</p>
+          <p class="identity-role">WEB DEVELOPER &middot; CO-FOUNDER OF KURO</p>
+          <p class="identity-meta">MUMBAI, INDIA &middot; <span id="mumbaiTime">IST</span></p>
+          <p class="identity-status">AVAILABLE FOR PROJECTS &mdash; <a href="#contact" class="identity-link">GET IN TOUCH</a></p>
         </div>
 
-        <div class="hero-actions">
-          <a href="#works" class="btn-white">
-            <span>Explore My Work</span>
-            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
-          </a>
-          <a href="#contact" class="btn-outline">Let&rsquo;s Connect</a>
+        <div class="hero-statement-col">
+          <h1 class="hero-statement" id="heroStatement">
+            <span class="hero-line-clip"><span class="hero-line-inner">I BUILD</span></span>
+            <span class="hero-line-clip"><span class="hero-line-inner">WEBSITES</span></span>
+            <span class="hero-line-clip"><span class="hero-line-inner">&amp; BRANDS.</span></span>
+          </h1>
+        </div>
+
+        <div class="hero-bottom-rule" id="heroBottomRule">
+          <span class="hero-proof">Selected work 2024&ndash;2026 &middot; Mumbai</span>
+          <a href="#works" class="hero-scroll-link">Scroll to explore &darr;</a>
         </div>
       </div>
     </section>
@@ -437,6 +426,6 @@
 
   <script src="js/vendor/lenis.min.js"></script>
   <script src="js/data.js?v=20261125-3"></script>
-  <script src="js/main.js?v=20261125-10"></script>
+  <script src="js/main.js?v=20261204-2"></script>
 </body>
 </html>

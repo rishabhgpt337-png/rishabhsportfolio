@@ -4,76 +4,173 @@
   const CONFIG = window.PORTFOLIO_CONFIG || {};
 
   /* ============================================================
-     0. CUSTOM CINEMATIC PRELOADER (EVERY PAGE LOAD / REFRESH)
+     0. TELHA CLARKE TWO-STAGE CURTAIN PRELOADER + HERO HANDOFF
      ============================================================ */
-  const preloader = document.getElementById('preloader');
-  const preloaderFill = document.getElementById('preloaderFill');
-  const preloaderPercent = document.getElementById('preloaderPercent');
+  const htmlEl = document.documentElement;
+  const curtain = document.getElementById('curtainPreloader');
+  const curtainLockup = document.getElementById('curtainLockup');
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
 
   function revealHeroImmediately() {
+    htmlEl.classList.remove('curtain-pending', 'curtain-lock');
     document.body.classList.add('hero-ready');
-    if (preloader) preloader.classList.add('is-done');
+    if (curtain) {
+      curtain.setAttribute('aria-hidden', 'true');
+      curtain.classList.add('is-done');
+    }
   }
 
-  function runPreloader() {
-    if (!preloader) {
+  function splitCurtainLetters() {
+    if (!curtainLockup) return [];
+    const existing = Array.from(curtainLockup.querySelectorAll('.curtain-letter'));
+    if (existing.length > 0) return existing;
+    const lines = Array.from(curtainLockup.querySelectorAll('.curtain-line'));
+    const letters = [];
+    lines.forEach((line) => {
+      const text = (line.textContent || '').trim();
+      line.textContent = '';
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const wrap = document.createElement('span');
+        wrap.className = 'curtain-letter-wrap';
+        const inner = document.createElement('span');
+        inner.className = 'curtain-letter';
+        inner.textContent = ch === ' ' ? '\u00A0' : ch;
+        wrap.appendChild(inner);
+        line.appendChild(wrap);
+        letters.push(inner);
+      }
+    });
+    return letters;
+  }
+
+  function runCurtainPreloader() {
+    const shouldPlay = htmlEl.classList.contains('curtain-pending') && !motionQuery.matches && curtain;
+    if (!shouldPlay) {
       revealHeroImmediately();
       return;
     }
 
-    let progress = 0;
-    let finished = false;
-    let ready = document.readyState === 'complete';
+    const savedScrollY = window.scrollY || 0;
+    const letters = splitCurtainLetters();
     const startTime = performance.now();
+    let assetsReady = false;
+    let exited = false;
 
-    const markReady = () => { ready = true; };
-    if (!ready) {
-      window.addEventListener('load', markReady, { once: true });
+    // Preload hero critical font + edge visual during the curtain window
+    const fontReady = (document.fonts && document.fonts.ready)
+      ? document.fonts.ready.catch(() => {})
+      : Promise.resolve();
+    const heroImgReady = new Promise((resolve) => {
+      const img = new Image();
+      img.onload = resolve;
+      img.onerror = resolve;
+      img.src = 'assets/editorial-01.jpg';
+    });
+
+    Promise.all([fontReady, heroImgReady]).then(() => {
+      assetsReady = true;
+    });
+
+    // T+150ms: animate letters y: 110% -> 0%, 620ms, stagger 45ms across both lines
+    const LETTER_START_MS = 150;
+    const STAGGER_MS = 45;
+    const LETTER_DURATION_MS = 620;
+    const HOLD_START_MS = 1000;
+    const HOLD_MS = 450;
+    const EXIT_TARGET_MS = HOLD_START_MS + HOLD_MS; // T+1450ms
+    const HARD_CAP_MS = 2200;
+    const EXIT_DURATION_MS = 950;
+    const HERO_OVERLAP_MS = Math.round(EXIT_DURATION_MS * 0.4); // ~380ms into exit
+
+    // Force initial layout before triggering transitions
+    void curtain.offsetHeight;
+
+    setTimeout(() => {
+      letters.forEach((letter, idx) => {
+        letter.classList.add('is-animating');
+        letter.style.transitionDelay = `${idx * STAGGER_MS}ms`;
+        letter.classList.add('is-in');
+        setTimeout(() => {
+          letter.classList.remove('is-animating');
+          letter.style.transitionDelay = '';
+        }, idx * STAGGER_MS + LETTER_DURATION_MS + 60);
+      });
+    }, LETTER_START_MS);
+
+    function startExit() {
+      if (exited) return;
+      exited = true;
+
+      try { sessionStorage.setItem('rg_curtain_played', '1'); } catch (e) {}
+      curtain.setAttribute('aria-hidden', 'true');
+      curtain.classList.add('is-exiting');
+
+      // Hero entrance begins ~40% into curtain exit
+      setTimeout(() => {
+        document.body.classList.add('hero-ready');
+        setTimeout(() => {
+          document.querySelectorAll('.hero-line-inner').forEach((el) => {
+            el.style.willChange = 'auto';
+          });
+        }, 1100);
+      }, HERO_OVERLAP_MS);
+
+      // Clean up after 950ms exit completes, release scroll lock & restore position
+      setTimeout(() => {
+        curtain.classList.add('is-done');
+        curtain.style.willChange = 'auto';
+        htmlEl.classList.remove('curtain-pending', 'curtain-lock');
+        if (savedScrollY > 0) {
+          window.scrollTo(0, savedScrollY);
+        }
+        if (typeof lenis !== 'undefined' && lenis && typeof lenis.resize === 'function') {
+          lenis.resize();
+        }
+      }, EXIT_DURATION_MS + 30);
     }
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(markReady).catch(markReady);
-    }
 
-    function finishPreloader() {
-      if (finished) return;
-      finished = true;
-      if (preloaderFill) preloaderFill.style.width = '100%';
-      if (preloaderPercent) preloaderPercent.textContent = '100%';
-      preloader.classList.add('is-exiting');
-      document.body.classList.add('hero-ready');
-      setTimeout(() => preloader.classList.add('is-done'), 600);
-    }
-
-    // Safety timer so background/throttled tabs never stall on the preloader
-    setTimeout(finishPreloader, 1800);
-
-    function stepPreloader() {
-      if (finished) return;
+    // Wait until T+1450ms (450ms stillness hold) AND assetsReady, capped at 2.2s hard limit
+    const pollReady = setInterval(() => {
       const elapsed = performance.now() - startTime;
-      const minDisplayDone = elapsed >= 400;
-      const forceFinish = elapsed >= 1100;
-      const target = (ready && minDisplayDone) || forceFinish ? 100 : 88;
-      const speed = (ready && minDisplayDone) || forceFinish ? 0.24 : 0.11;
-      progress += (target - progress) * speed;
-
-      if (target === 100 && progress > 99) progress = 100;
-      const pct = Math.round(progress);
-      if (preloaderFill) preloaderFill.style.width = `${pct}%`;
-      if (preloaderPercent) preloaderPercent.textContent = `${pct}%`;
-
-      if (progress >= 100) {
-        finishPreloader();
-        return;
+      if ((elapsed >= EXIT_TARGET_MS && assetsReady) || elapsed >= HARD_CAP_MS) {
+        clearInterval(pollReady);
+        startExit();
       }
-      requestAnimationFrame(stepPreloader);
-    }
-
-    requestAnimationFrame(stepPreloader);
+    }, 30);
   }
 
-  runPreloader();
+  runCurtainPreloader();
+
+  // Never flash curtain on back/forward navigation or client-side hash changes
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) revealHeroImmediately();
+  });
+  window.addEventListener('popstate', () => {
+    if (sessionStorage.getItem('rg_curtain_played') === '1') {
+      revealHeroImmediately();
+    }
+  });
+
+  // Live Mumbai IST clock for Hero Identity block
+  const mumbaiTimeEl = document.getElementById('mumbaiTime');
+  function updateMumbaiTime() {
+    if (!mumbaiTimeEl) return;
+    try {
+      const fmt = new Intl.DateTimeFormat('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).format(new Date());
+      mumbaiTimeEl.textContent = `${fmt} IST`;
+    } catch (e) {
+      mumbaiTimeEl.textContent = 'IST';
+    }
+  }
+  updateMumbaiTime();
+  setInterval(updateMumbaiTime, 60000);
 
   /* ============================================================
      1. SINGLE FRAME DRIVER + LENIS SMOOTH SCROLL
@@ -383,9 +480,8 @@
   }, { passive: true });
 
   /* ============================================================
-     3. ORBITAL PARALLAX + ACTIVE NAV + DIRECTIONAL REVEALS
+     3. ACTIVE NAV + DIRECTIONAL REVEALS
      ============================================================ */
-  const heroOrbitSvg = document.querySelector('.hero-orbit-svg');
   const navLinks = Array.from(document.querySelectorAll('.nav-links .nav-link'));
   const trackedSections = ['works', 'kuro', 'videos', 'advertising', 'ai', 'contact']
     .map((id) => document.getElementById(id))
@@ -396,11 +492,6 @@
     const sy = lenis ? lenis.animatedScroll : window.scrollY;
     globalScroll = clamp(sy / maxScroll, 0, 1);
     ambientDirty = true;
-
-    if (heroOrbitSvg && !motionQuery.matches && sy < window.innerHeight * 1.2) {
-      const shiftY = sy * 0.16;
-      heroOrbitSvg.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
-    }
 
     const mid = window.innerHeight * 0.42;
     let activeId = '';
