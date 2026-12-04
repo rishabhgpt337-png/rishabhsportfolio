@@ -52,6 +52,7 @@
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#works" class="nav-link" data-section="works">Work</a>
         <a href="#kuro" class="nav-link" data-section="kuro">KURO</a>
+        <a href="#interiors" class="nav-link" data-section="interiors">Interiors</a>
         <a href="#videos" class="nav-link" data-section="videos">Videos</a>
         <a href="#advertising" class="nav-link" data-section="advertising">Ads</a>
         <a href="#ai" class="nav-link" data-section="ai">AI</a>
@@ -72,6 +73,7 @@
     <a href="#hero" class="nav-link">Home</a>
     <a href="#works" class="nav-link">Work</a>
     <a href="#kuro" class="nav-link">KURO</a>
+    <a href="#interiors" class="nav-link">Interiors</a>
     <a href="#videos" class="nav-link">Videos</a>
     <a href="#advertising" class="nav-link">Advertising</a>
     <a href="#ai" class="nav-link">AI &amp; Automation</a>
@@ -131,11 +133,12 @@
          ============================================================ -->
     <section id="works" class="section-block" aria-label="Selected Work">
       <div class="container">
-        <div class="section-header-row">
+        <div class="section-header-row work-header">
           <div class="section-title-group reveal-item" data-reveal="left">
             <span class="section-num">01.</span>
             <h2 class="section-heading">Selected Work</h2>
           </div>
+          <span class="work-header-rule" aria-hidden="true"></span>
           <a href="#contact" class="section-side-link reveal-item" data-reveal="right">
             <span>Start a Project</span>
             <span class="btn-arrow" aria-hidden="true">&rarr;</span>
@@ -143,86 +146,65 @@
         </div>
 
         <div class="work-stage-grid" id="workStageGrid">
-          <!-- PROJECT 01: LUXORA (Left) -->
-          <article class="work-card work-card-side reveal-item" data-work-index="0" data-reveal="left" data-stagger="0">
-            <img class="work-card-bg" src="assets/editorial-01.jpg" alt="LUXORA luxury interior design" width="840" height="627" loading="lazy" decoding="async" />
+          <!-- PROJECT 01: LUXORA -->
+          <article class="work-card reveal-item" data-work-index="0" data-reveal="up" data-stagger="0">
+            <img class="work-card-bg" src="assets/work-luxora.jpg" alt="LUXORA luxury interior design" width="880" height="1184" loading="lazy" decoding="async" />
             <div class="work-card-scrim"></div>
-            <div class="work-card-reflection" aria-hidden="true"></div>
             <div class="work-card-content">
-              <div class="work-card-top">
-                <span class="work-card-num">01/03</span>
-                <span class="card-spark" aria-hidden="true">&#10022;</span>
-              </div>
-              <div class="work-card-bottom">
-                <h3 class="work-card-title work-title-serif">LUXORA</h3>
-                <p class="work-card-sub">Luxury Interior &amp; Space Design, Mumbai</p>
-                <div class="work-card-actions">
-                  <a href="https://luxorafinale.vercel.app/" target="_blank" rel="noopener noreferrer" class="card-pill-btn">
-                    <span>Visit Project</span>
-                    <span class="pill-arrow" aria-hidden="true">&rarr;</span>
-                  </a>
-                  <button type="button" class="card-detail-link js-open-project" data-project-id="luxora">Details</button>
-                </div>
+              <h3 class="work-card-title">LUXORA</h3>
+              <p class="work-card-sub">Luxury Interior &amp; Space Design, Mumbai</p>
+              <span class="work-card-rule" aria-hidden="true"></span>
+              <p class="work-card-desc">A completed digital portfolio showcasing luxury interior design projects, creative spaces and architectural aesthetics.</p>
+              <div class="work-card-actions">
+                <a href="https://luxorafinale.vercel.app/" target="_blank" rel="noopener noreferrer" class="work-pill-btn">
+                  <span>Visit Project</span>
+                  <span class="pill-arrow" aria-hidden="true">&rarr;</span>
+                </a>
               </div>
             </div>
           </article>
 
-          <!-- PROJECT 02: KOURAGE FITNESS (Center Highlighted) -->
-          <article class="work-card work-card-center is-featured reveal-item" data-work-index="1" data-reveal="scale" data-stagger="1">
-            <img class="work-card-bg" src="assets/editorial-02.jpg" alt="Kourage Fitness live website" width="840" height="627" loading="lazy" decoding="async" />
+          <!-- PROJECT 02: KOURAGE FITNESS -->
+          <article class="work-card reveal-item" data-work-index="1" data-reveal="up" data-stagger="1">
+            <img class="work-card-bg" src="assets/work-kourage.jpg" alt="Kourage Fitness brand website" width="880" height="1184" loading="lazy" decoding="async" />
             <div class="work-card-scrim"></div>
-            <div class="work-card-reflection" aria-hidden="true"></div>
             <div class="work-card-content">
-              <div class="work-card-top">
-                <span class="work-card-num">02/03</span>
-                <span class="card-spark" aria-hidden="true">&#10022;</span>
-              </div>
-              <div class="work-card-bottom">
-                <h3 class="work-card-title">KOURAGE <span class="title-sub">FITNESS</span></h3>
-                <p class="work-card-sub">Live Website &middot; Next.js &amp; Vercel</p>
-                <div class="work-card-actions">
-                  <a href="https://kouragefitness.in/" target="_blank" rel="noopener noreferrer" class="card-pill-btn card-pill-primary">
-                    <span>Visit Website</span>
-                    <span class="pill-arrow" aria-hidden="true">&rarr;</span>
-                  </a>
-                  <button type="button" class="card-detail-link js-open-project" data-project-id="kourage">Details</button>
-                </div>
+              <h3 class="work-card-title">KOURAGE<span class="title-sub">FITNESS</span></h3>
+              <span class="work-card-rule" aria-hidden="true"></span>
+              <p class="work-card-desc">A fitness brand website built to deliver a bold and engaging digital experience.</p>
+              <div class="work-card-actions">
+                <a href="https://kouragefitness.in/" target="_blank" rel="noopener noreferrer" class="work-pill-btn">
+                  <span>Visit Website</span>
+                  <span class="pill-arrow" aria-hidden="true">&rarr;</span>
+                </a>
               </div>
             </div>
           </article>
 
-          <!-- PROJECT 03: ROBLOX & GAMING (Right) -->
-          <article class="work-card work-card-side reveal-item" data-work-index="2" data-reveal="right" data-stagger="2">
-            <img class="work-card-bg" src="assets/editorial-03.jpg" alt="Roblox and Play Store racing game" width="840" height="627" loading="lazy" decoding="async" />
+          <!-- PROJECT 03: ROBLOX & GAMING -->
+          <article class="work-card reveal-item" data-work-index="2" data-reveal="up" data-stagger="2">
+            <img class="work-card-bg" src="assets/work-roblox.jpg" alt="Roblox racing game in development" width="880" height="1184" loading="lazy" decoding="async" />
             <div class="work-card-scrim"></div>
-            <div class="work-card-reflection" aria-hidden="true"></div>
             <div class="work-card-content">
-              <div class="work-card-top">
-                <span class="work-card-num">03/03</span>
-                <span class="card-spark" aria-hidden="true">&#10022;</span>
-              </div>
-              <div class="work-card-bottom">
-                <h3 class="work-card-title">ROBLOX &amp; GAMING</h3>
-                <p class="work-card-sub">Racing Game &middot; Play Store (Editable)</p>
-                <div class="work-card-actions">
-                  <button type="button" class="card-pill-btn js-open-project" data-project-id="roblox">
-                    <span>Explore Game</span>
-                    <span class="pill-arrow" aria-hidden="true">&rarr;</span>
-                  </button>
-                </div>
+              <h3 class="work-card-title">ROBLOX &amp;<br />GAMING</h3>
+              <p class="work-card-sub">Racing Game &middot; Roblox</p>
+              <span class="work-card-rule" aria-hidden="true"></span>
+              <span class="work-status-badge">In Development</span>
+              <div class="work-card-actions">
+                <span class="work-pill-btn is-static">Coming Soon</span>
               </div>
             </div>
           </article>
         </div>
 
-        <div class="work-stage-nav reveal-item" data-reveal="up" data-stagger="3" aria-label="Project showcase navigation">
-          <button type="button" class="stage-arrow-btn" id="workPrevBtn" aria-label="Focus previous project">&larr;</button>
-          <div class="stage-indicators" role="tablist" aria-label="Select highlighted project">
-            <button type="button" class="stage-dot" data-work-dot="0" aria-label="Highlight LUXORA (01/03)"></button>
-            <button type="button" class="stage-dot is-active" data-work-dot="1" aria-label="Highlight Kourage Fitness (02/03)"></button>
-            <button type="button" class="stage-dot" data-work-dot="2" aria-label="Highlight Roblox and Gaming (03/03)"></button>
+        <div class="work-footer reveal-item" data-reveal="up">
+          <span class="work-footer-spark" aria-hidden="true">&#10022;</span>
+          <p class="work-footer-tagline">Turning ideas into immersive digital experiences.</p>
+          <span class="work-footer-rule" aria-hidden="true"></span>
+          <div class="work-stage-nav" aria-label="Project showcase navigation">
+            <button type="button" class="stage-arrow-btn" id="workPrevBtn" aria-label="Focus previous project">&larr;</button>
+            <button type="button" class="stage-arrow-btn" id="workNextBtn" aria-label="Focus next project">&rarr;</button>
           </div>
-          <button type="button" class="stage-arrow-btn" id="workNextBtn" aria-label="Focus next project">&rarr;</button>
         </div>
       </div>
     </section>
@@ -260,19 +242,32 @@
     </section>
 
     <!-- ============================================================
-         03. VIDEO & CREATIVE SHOWCASE
+         03. INTERIOR DESIGN WORK
+         ============================================================ -->
+    <section id="interiors" class="section-block" aria-label="Interior Design Work">
+      <div class="container">
+        <div class="section-header-row">
+          <div class="section-title-group reveal-item" data-reveal="left">
+            <span class="section-num">03.</span>
+            <h2 class="section-heading">Interior Design Work</h2>
+          </div>
+        </div>
+
+        <div class="video-showcase-wrap" id="interiorGrid">
+          <!-- Populated from PORTFOLIO_CONFIG.interiorVideos -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         04. VIDEO & CREATIVE SHOWCASE
          ============================================================ -->
     <section id="videos" class="section-block" aria-label="Video Showcase">
       <div class="container">
         <div class="section-header-row">
           <div class="section-title-group reveal-item" data-reveal="left">
-            <span class="section-num">03.</span>
+            <span class="section-num">04.</span>
             <h2 class="section-heading">Video Showcase</h2>
-          </div>
-          <div class="filter-group reveal-item" data-reveal="right" role="group" aria-label="Filter videos by format">
-            <button type="button" class="filter-btn is-active" data-video-filter="all">All</button>
-            <button type="button" class="filter-btn" data-video-filter="reel">Reels</button>
-            <button type="button" class="filter-btn" data-video-filter="landscape">Landscape</button>
           </div>
         </div>
 
@@ -283,13 +278,13 @@
     </section>
 
     <!-- ============================================================
-         04. ADVERTISING & CAMPAIGN MANAGEMENT
+         05. ADVERTISING & CAMPAIGN MANAGEMENT
          ============================================================ -->
     <section id="advertising" class="section-block" aria-label="Advertising and Campaign Management">
       <div class="container feature-bar-layout">
         <div class="feature-bar-left reveal-item" data-reveal="left">
           <div class="section-title-group">
-            <span class="section-num">04.</span>
+            <span class="section-num">05.</span>
             <h2 class="section-heading">Advertising &amp; Campaign Management</h2>
           </div>
           <p class="body-copy">
@@ -323,13 +318,13 @@
     </section>
 
     <!-- ============================================================
-         05. AI & AUTOMATION
+         06. AI & AUTOMATION
          ============================================================ -->
     <section id="ai" class="section-block" aria-label="AI and Automation">
       <div class="container feature-bar-layout">
         <div class="feature-bar-left reveal-item" data-reveal="left">
           <div class="section-title-group">
-            <span class="section-num">05.</span>
+            <span class="section-num">06.</span>
             <h2 class="section-heading">AI &amp; Automation</h2>
           </div>
           <p class="body-copy">
@@ -425,7 +420,7 @@
   </a>
 
   <script src="js/vendor/lenis.min.js"></script>
-  <script src="js/data.js?v=20261125-3"></script>
+  <script src="js/data.js?v=20261130-1"></script>
   <script src="js/main.js?v=20261204-2"></script>
 </body>
 </html>

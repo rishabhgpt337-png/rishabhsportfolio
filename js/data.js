@@ -162,5 +162,40 @@ window.PORTFOLIO_CONFIG = {
       poster: 'assets/videos/posters/WeSmile_Media_Podcast_Showreel_BRoll_MotionGraphics.jpg',
       videoSrc: 'assets/videos/WeSmile_Media_Podcast_Showreel_BRoll_MotionGraphics.mp4'
     }
+  ],
+
+  interiorVideos: [
+    {
+      id: 'interior-living-room',
+      format: 'reel',
+      title: 'Cove-Lit Living Room',
+      caption: 'Mumbai Residence · Layered cove ceilings, marble flooring and a sea-facing balcony.',
+      poster: 'assets/videos/posters/Interior_LivingRoom_CoveCeiling_Reel.jpg',
+      videoSrc: 'assets/videos/Interior_LivingRoom_CoveCeiling_Reel.mp4'
+    },
+    {
+      id: 'interior-hall-transformation',
+      format: 'reel',
+      title: 'Bare Shell to Finished Hall',
+      caption: 'Mumbai Residence · Before-and-after transformation with a marble feature wall.',
+      poster: 'assets/videos/posters/Interior_Hall_BeforeAfter_Transformation_Reel.jpg',
+      videoSrc: 'assets/videos/Interior_Hall_BeforeAfter_Transformation_Reel.mp4'
+    },
+    {
+      id: 'interior-bedroom-makeover',
+      format: 'reel',
+      title: 'Bedroom Makeover',
+      caption: 'Mumbai Residence · Sculpted headboard wall, soft palette and indirect lighting.',
+      poster: 'assets/videos/posters/Interior_Bedroom_Makeover_CoveLighting_Reel.jpg',
+      videoSrc: 'assets/videos/Interior_Bedroom_Makeover_CoveLighting_Reel.mp4'
+    },
+    {
+      id: 'interior-kitchen',
+      format: 'reel',
+      title: 'Modular Galley Kitchen',
+      caption: 'Mumbai Residence · Edge-lit modular storage and stone counters in a galley layout.',
+      poster: 'assets/videos/posters/Interior_Kitchen_ModularGalley_Reel.jpg',
+      videoSrc: 'assets/videos/Interior_Kitchen_ModularGalley_Reel.mp4'
+    }
   ]
 };

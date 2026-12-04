@@ -483,7 +483,7 @@
      3. ACTIVE NAV + DIRECTIONAL REVEALS
      ============================================================ */
   const navLinks = Array.from(document.querySelectorAll('.nav-links .nav-link'));
-  const trackedSections = ['works', 'kuro', 'videos', 'advertising', 'ai', 'contact']
+  const trackedSections = ['works', 'kuro', 'interiors', 'videos', 'advertising', 'ai', 'contact']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -542,7 +542,7 @@
   const workDots = Array.from(document.querySelectorAll('[data-work-dot]'));
   const workPrevBtn = document.getElementById('workPrevBtn');
   const workNextBtn = document.getElementById('workNextBtn');
-  let featuredWorkIndex = 1;
+  let featuredWorkIndex = -1;
 
   function setFeaturedWork(idx) {
     if (!workCards.length) return;
@@ -565,6 +565,9 @@
   const videoGrid = document.getElementById('videoGrid');
   const videoFilterBtns = Array.from(document.querySelectorAll('[data-video-filter]'));
   const videosData = Array.isArray(CONFIG.videos) ? CONFIG.videos : [];
+  const interiorGrid = document.getElementById('interiorGrid');
+  const interiorFilterBtns = Array.from(document.querySelectorAll('[data-interior-filter]'));
+  const interiorVideosData = Array.isArray(CONFIG.interiorVideos) ? CONFIG.interiorVideos : [];
   const mobileViewportQuery = window.matchMedia('(max-width: 767px)');
   const coarsePointerQuery = window.matchMedia('(hover: none) and (pointer: coarse)');
 
@@ -574,6 +577,8 @@
 
   let currentVideoFilter = 'all';
   let currentMobileMode = isMobileVideoMode();
+  let currentInteriorFilter = 'all';
+  let currentInteriorMode = isMobileVideoMode();
   let activeUnmutedCard = null;
   let activeMobileCard = null;
 
@@ -847,23 +852,21 @@
     return card;
   }
 
-  function renderVideos(filter) {
-    if (!videoGrid) return;
-    currentVideoFilter = filter;
+  function renderVideoShowcase(gridEl, items, filter) {
+    if (!gridEl) return;
     const mobileMode = isMobileVideoMode();
-    currentMobileMode = mobileMode;
 
     if (videoViewportObserver) {
-      videoGrid.querySelectorAll('.video-card').forEach((c) => videoViewportObserver.unobserve(c));
+      gridEl.querySelectorAll('.video-card').forEach((c) => videoViewportObserver.unobserve(c));
     }
     if (desktopPrewarmObserver) {
-      videoGrid.querySelectorAll('.video-card').forEach((c) => desktopPrewarmObserver.unobserve(c));
+      gridEl.querySelectorAll('.video-card').forEach((c) => desktopPrewarmObserver.unobserve(c));
     }
-    activeUnmutedCard = null;
-    activeMobileCard = null;
-    videoGrid.innerHTML = '';
+    if (activeUnmutedCard && gridEl.contains(activeUnmutedCard)) activeUnmutedCard = null;
+    if (activeMobileCard && gridEl.contains(activeMobileCard)) activeMobileCard = null;
+    gridEl.innerHTML = '';
 
-    const filtered = filter === 'all' ? videosData : videosData.filter((v) => v.format === filter);
+    const filtered = filter === 'all' ? items : items.filter((v) => v.format === filter);
     const landscapeItems = filtered.filter((v) => v.format === 'landscape');
     const reelItems = filtered.filter((v) => v.format !== 'landscape');
 
@@ -871,26 +874,42 @@
       const landscapeWrap = document.createElement('div');
       landscapeWrap.className = 'video-landscape-grid';
       landscapeItems.forEach((item, idx) => landscapeWrap.appendChild(buildVideoCard(item, idx, mobileMode)));
-      videoGrid.appendChild(landscapeWrap);
+      gridEl.appendChild(landscapeWrap);
     }
 
     if (reelItems.length) {
       const reelsWrap = document.createElement('div');
       reelsWrap.className = 'video-reels-grid';
       reelItems.forEach((item, idx) => reelsWrap.appendChild(buildVideoCard(item, idx, mobileMode)));
-      videoGrid.appendChild(reelsWrap);
+      gridEl.appendChild(reelsWrap);
     }
 
-    observeReveals(videoGrid);
+    observeReveals(gridEl);
     if (lenis && typeof lenis.resize === 'function') lenis.resize();
   }
 
+  function renderVideos(filter) {
+    currentVideoFilter = filter;
+    currentMobileMode = isMobileVideoMode();
+    renderVideoShowcase(videoGrid, videosData, filter);
+  }
+
+  function renderInteriorVideos(filter) {
+    currentInteriorFilter = filter;
+    currentInteriorMode = isMobileVideoMode();
+    renderVideoShowcase(interiorGrid, interiorVideosData, filter);
+  }
+
   renderVideos('all');
+  renderInteriorVideos('all');
 
   const handleVideoModeChange = () => {
     const nextMode = isMobileVideoMode();
     if (nextMode !== currentMobileMode) {
       renderVideos(currentVideoFilter);
+    }
+    if (nextMode !== currentInteriorMode) {
+      renderInteriorVideos(currentInteriorFilter);
     }
   };
   if (typeof mobileViewportQuery.addEventListener === 'function') {
@@ -902,6 +921,13 @@
     btn.addEventListener('click', () => {
       videoFilterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
       renderVideos(btn.dataset.videoFilter);
+    });
+  });
+
+  interiorFilterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      interiorFilterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderInteriorVideos(btn.dataset.interiorFilter);
     });
   });
 
