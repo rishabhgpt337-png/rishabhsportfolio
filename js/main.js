@@ -50,10 +50,41 @@
     return letters;
   }
 
+  function finishCurtain() {
+    if (!curtain) return;
+    curtain.classList.add('is-done');
+    curtain.style.willChange = 'auto';
+    htmlEl.classList.remove('curtain-pending', 'curtain-lock', 'curtain-reduced');
+    window.scrollTo(0, 0);
+    document.body.classList.add('hero-ready');
+    document.dispatchEvent(new CustomEvent('curtaincomplete'));
+    if (lenis && typeof lenis.resize === 'function') lenis.resize();
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+  }
+
+  // Reduced motion still gets the curtain — it arrives and leaves quietly
+  function runReducedCurtain() {
+    if (!curtain) return;
+    curtain.setAttribute('aria-hidden', 'false');
+    splitCurtainLetters().forEach((letter) => letter.classList.add('is-in'));
+    const rule = document.getElementById('curtainRule');
+    if (rule) rule.classList.add('is-in');
+
+    setTimeout(() => {
+      curtain.classList.add('is-reduced-exiting');
+      setTimeout(finishCurtain, 430);
+    }, 700);
+  }
+
   function runCurtainPreloader() {
-    const shouldPlay = htmlEl.classList.contains('curtain-pending') && !motionQuery.matches && curtain;
-    if (!shouldPlay) {
+    const armed = htmlEl.classList.contains('curtain-pending') && curtain;
+    if (!armed) {
       revealHeroImmediately();
+      return;
+    }
+
+    if (htmlEl.classList.contains('curtain-reduced') || motionQuery.matches) {
+      runReducedCurtain();
       return;
     }
 
@@ -79,7 +110,7 @@
     const HOLD_MS = 450;
     const curtainRule = document.getElementById('curtainRule');
     const EXIT_TARGET_MS = HOLD_START_MS + HOLD_MS; // T+1450ms
-    const HARD_CAP_MS = 2200;
+    const HARD_CAP_MS = 2000;
     const EXIT_DURATION_MS = 950;
     const HERO_OVERLAP_MS = Math.round(EXIT_DURATION_MS * 0.4); // ~380ms into exit
 
@@ -113,25 +144,10 @@
       // Hero entrance begins ~40% into curtain exit
       setTimeout(() => {
         document.body.classList.add('hero-ready');
-        setTimeout(() => {
-          document.querySelectorAll('.hero-line-inner').forEach((el) => {
-            el.style.willChange = 'auto';
-          });
-        }, 1100);
       }, HERO_OVERLAP_MS);
 
       // The whole slab — lockup included — leaves as one full-screen exit.
-      // Clean up after the 950ms exit completes, release the scroll lock, land at the top.
-      setTimeout(() => {
-        curtain.classList.add('is-done');
-        curtain.style.willChange = 'auto';
-        htmlEl.classList.remove('curtain-pending', 'curtain-lock');
-        window.scrollTo(0, 0);
-        if (typeof lenis !== 'undefined' && lenis && typeof lenis.resize === 'function') {
-          lenis.resize();
-        }
-        if (window.ScrollTrigger) window.ScrollTrigger.refresh();
-      }, EXIT_DURATION_MS + 30);
+      setTimeout(finishCurtain, EXIT_DURATION_MS + 30);
     }
 
     // Wait until T+1450ms (450ms stillness hold) AND assetsReady, capped at 2.2s hard limit
@@ -270,31 +286,37 @@
   }
 
   /* ============================================================
-     1B. STICKY HEADER — CONDENSE, HIDE DOWN, REVEAL UP
+     1B. HERO BANNER — FIT THE NAME TO THE VIEWPORT WIDTH
      ============================================================ */
-  const siteHeader = document.getElementById('siteHeader');
-  let lastHeaderY = Math.max(0, window.scrollY);
-  let headerFrameId = 0;
+  const bannerText = document.querySelector('.hero-banner-text');
 
-  function syncHeader() {
-    headerFrameId = 0;
-    if (!siteHeader) return;
-    const y = Math.max(0, window.scrollY);
-    siteHeader.classList.toggle('is-scrolled', y > 80);
-    if (y > 200 && y > lastHeaderY + 4) {
-      siteHeader.classList.add('is-hidden');
-    } else if (y < lastHeaderY - 4 || y <= 80) {
-      siteHeader.classList.remove('is-hidden');
-    }
-    lastHeaderY = y;
+  function fitBanner() {
+    if (!bannerText) return;
+    const band = bannerText.parentElement;
+    if (!band) return;
+    const styles = window.getComputedStyle(bannerText);
+    const pad = (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0);
+    const avail = band.clientWidth - pad;
+    if (avail <= 0) return;
+
+    bannerText.style.fontSize = '100px';
+    const measure = bannerText.getBoundingClientRect().width - pad;
+    if (!measure) return;
+    bannerText.style.fontSize = (100 * avail / measure).toFixed(2) + 'px';
   }
 
-  function onHeaderScroll() {
-    if (!headerFrameId) headerFrameId = requestAnimationFrame(syncHeader);
+  fitBanner();
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(fitBanner).catch(() => {});
   }
 
-  window.addEventListener('scroll', onHeaderScroll, { passive: true });
-  syncHeader();
+  let bannerResizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(bannerResizeTimer);
+    bannerResizeTimer = setTimeout(fitBanner, 150);
+  });
+  window.addEventListener('load', fitBanner);
 
   /* ============================================================
      3. DIRECTIONAL REVEALS
