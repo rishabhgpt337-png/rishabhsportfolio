@@ -161,6 +161,14 @@ window.PORTFOLIO_CONFIG = {
       caption: 'WeSmile Media · Motion graphics, cutaways, and transitions.',
       poster: 'assets/videos/posters/WeSmile_Media_Podcast_Showreel_BRoll_MotionGraphics.jpg',
       videoSrc: 'assets/videos/WeSmile_Media_Podcast_Showreel_BRoll_MotionGraphics.mp4'
+    },
+    {
+      id: 'ashar-real-estate',
+      format: 'reel',
+      title: 'Kalva West 2BHK Walkthrough',
+      caption: 'Ashar · Tower-to-balcony tour of a 644 sq.ft premium 2BHK.',
+      poster: 'assets/videos/posters/Ashar_RealEstate_Reel.jpg',
+      videoSrc: 'assets/videos/Ashar_RealEstate_Reel.mp4'
     }
   ],
 
