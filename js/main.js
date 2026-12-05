@@ -641,59 +641,66 @@
   }
 
   /* ============================================================
-     3A2. APPROACH — PINNED STACKING CARDS
+     3A2. WORKED WITH — STAGGERED CIRCLE ENTRANCE
      ============================================================ */
-  const approachPin = document.getElementById('approachPin');
-  const approachStage = document.getElementById('approachStage');
-  const approachCards = Array.from(document.querySelectorAll('.approach-card'));
-  let approachMedia = null;
+  const workedRow = document.getElementById('workedRow');
 
-  function initApproachPin() {
-    if (!hasScrollMotion || !approachPin || !approachStage || approachCards.length !== 3) return null;
+  if (workedRow) {
+    const workedItems = Array.from(workedRow.querySelectorAll('.worked-item'));
+    const hasScrollMotionLibs = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
 
-    window.gsap.registerPlugin(window.ScrollTrigger);
-    if (approachMedia) approachMedia.revert();
-    approachMedia = window.gsap.matchMedia();
-
-    approachMedia.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
-      const [cardOne, cardTwo, cardThree] = approachCards;
-
-      // Clear the CSS reveal state — the pinned stack owns opacity and transform here
-      approachCards.forEach((card) => { card.style.transition = 'none'; });
-      window.gsap.set(approachCards, { opacity: 1, scale: 1, y: 0, xPercent: -50, yPercent: -50 });
-      window.gsap.set([cardTwo, cardThree], { yPercent: 175 });
-
-      const stack = window.gsap.timeline({
-        defaults: { ease: 'none', duration: 0.5 },
+    if (motionQuery.matches) {
+      // Reduced motion: the circles stay where they are.
+    } else if (hasScrollMotionLibs && workedItems.length) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      window.gsap.set(workedItems, {
+        opacity: 0,
+        x: -130,
+        rotation: -12,
+        scale: 0.8,
+        transformOrigin: '50% 50%'
+      });
+      window.gsap.to(workedItems, {
+        opacity: 1,
+        x: 0,
+        rotation: 0,
+        scale: 1,
+        duration: 1.05,
+        ease: 'power3.out',
+        stagger: 0.28,
         scrollTrigger: {
-          trigger: approachPin,
-          start: 'top top',
-          end: '+=200%',
-          scrub: 0.6,
-          pin: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true
+          trigger: workedRow,
+          start: 'top 82%',
+          once: true
         }
       });
+    } else if (workedItems.length) {
+      // Fallback: the same entrance in CSS, still driven by the section entering view
+      workedRow.classList.add('is-css');
+      workedItems.forEach((item, index) => {
+        item.style.transitionDelay = (index * 0.28) + 's';
+      });
 
-      stack
-        .to(cardTwo, { yPercent: -50 }, 0)
-        .to(cardOne, { scale: 0.94, opacity: 0.55, y: -32 }, 0)
-        .to(cardThree, { yPercent: -50 }, 0.5)
-        .to(cardTwo, { scale: 0.94, opacity: 0.55, y: -32 }, 0.5);
-
-      return () => {
-        stack.scrollTrigger && stack.scrollTrigger.kill();
-        stack.kill();
-        approachCards.forEach((card) => { card.style.transition = ''; });
-        window.gsap.set(approachCards, { clearProps: 'all' });
+      const revealWorked = () => {
+        workedItems.forEach((item) => item.classList.add('is-in'));
       };
-    });
 
-    return approachMedia;
+      if ('IntersectionObserver' in window) {
+        const workedObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              revealWorked();
+              workedObserver.disconnect();
+            }
+          });
+        }, { threshold: 0.2 });
+
+        workedObserver.observe(workedRow);
+      } else {
+        revealWorked();
+      }
+    }
   }
-
-  initApproachPin();
 
   window.addEventListener('load', () => {
     if (window.ScrollTrigger) window.ScrollTrigger.refresh();

@@ -365,7 +365,7 @@ html.curtain-pending .hero-banner-text:not(.is-landed) {
 .hero-bottom-rule {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
   padding-top: 12px;
   padding-right: 176px;
@@ -489,26 +489,20 @@ body.hero-ready .hero-bottom-rule {
    APPROACH — EDITORIAL STATEMENT
    ============================================================ */
 .approach-section {
-  padding: 72px 0 var(--section-y);
+  padding: 72px 0 0;
   background: var(--paper);
 }
 
-.approach-label {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
 
 .approach-statement {
-  margin-top: 26px;
-  max-width: 24ch;
+  margin-top: 30px;
+  max-width: 30ch;
   font-family: var(--display);
-  font-size: clamp(2.25rem, 5.2vw, 5rem);
+  font-size: clamp(2rem, 4.4vw, 4.25rem);
   font-weight: 400;
-  line-height: 0.98;
-  letter-spacing: 0.005em;
+  line-height: 1.04;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
   text-transform: none;
   color: var(--ink);
 }
@@ -520,127 +514,109 @@ body.hero-ready .hero-bottom-rule {
   opacity: calc(0.22 + 0.78 * var(--word-alpha));
 }
 
-/* Pinned stacking cards */
-.approach-pin {
-  position: relative;
-  margin-top: 72px;
+/* ============================================================
+   WORKED WITH — STAGGERED CIRCLE ENTRANCE
+   ============================================================ */
+.worked-section {
+  margin-top: 88px;
+  padding: 72px 0 80px;
   background: var(--paper-warm);
   border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
   overflow: hidden;
 }
 
-.approach-stage {
-  position: relative;
+.worked-head {
   display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 48px 32px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 48px;
 }
 
-.approach-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 40px;
-  min-height: 380px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--white);
-}
-
-.approach-card-num {
-  position: absolute;
-  top: 20px;
-  right: 32px;
+.worked-title {
   font-family: var(--display);
-  font-size: clamp(4rem, 9vw, 9rem);
+  font-size: clamp(2.5rem, 6vw, 4.75rem);
   font-weight: 400;
-  line-height: 0.8;
-  color: var(--blush-3);
-  user-select: none;
-}
-
-.approach-card-title {
-  margin-top: auto;
-  padding-right: 8ch;
-  font-family: var(--display);
-  font-size: clamp(2rem, 4vw, 3.5rem);
-  font-weight: 400;
-  line-height: 0.95;
+  line-height: 0.9;
   letter-spacing: 0.01em;
   text-transform: uppercase;
   color: var(--ink);
 }
 
-.approach-card-body {
-  margin-top: 18px;
-  max-width: 46ch;
-  font-size: 17px;
-  line-height: 1.6;
-  color: var(--ink-soft);
-}
-
-.approach-card--invert {
-  background: var(--red-deep);
-  border-color: var(--red-deep);
-}
-
-.approach-card--invert .approach-card-title,
-.approach-card--invert .approach-card-body {
-  color: var(--paper);
-}
-
-.approach-card--invert .approach-card-num {
-  color: var(--blush-4);
-}
-
-@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  .approach-pin {
-    height: 100vh;
-  }
-
-  .approach-stage {
-    display: block;
-    height: 100%;
-    padding: 0;
-  }
-
-  .approach-card {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: min(720px, 60vw);
-    transform: translate(-50%, -50%);
-  }
-
-  .approach-card[data-index="0"] { z-index: 1; }
-  .approach-card[data-index="1"] { z-index: 2; }
-  .approach-card[data-index="2"] { z-index: 3; }
-}
-
-.approach-capabilities {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-top: 64px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.worked-sub {
+  max-width: 36ch;
+  padding-bottom: 6px;
+  font-size: 15px;
+  line-height: 1.65;
   color: var(--muted);
 }
 
-.approach-capabilities span {
-  padding: 0 18px;
-  border-left: 1px solid var(--line);
+.worked-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(16px, 5vw, 56px);
+  max-width: 760px;
+  margin-top: 56px;
 }
 
-.approach-capabilities span:first-child {
-  padding-left: 0;
-  border-left: none;
+.worked-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.worked-circle {
+  --worked-size: clamp(88px, 15vw, 168px);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--worked-size);
+  height: var(--worked-size);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--white);
+  border: 1px solid var(--line);
+  transition: transform 0.6s var(--ease-out-expo), box-shadow 0.6s var(--ease-out-expo);
+}
+
+.worked-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.worked-circle--logo img {
+  width: 62%;
+  height: 62%;
+  object-fit: contain;
+}
+
+.worked-item:hover .worked-circle {
+  transform: scale(1.04);
+  box-shadow: 0 18px 40px rgba(10, 10, 10, 0.12);
+}
+
+.worked-item figcaption {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* Scroll-triggered fallback used when GSAP is unavailable */
+.worked-row.is-css .worked-item {
+  opacity: 0;
+  transform: translate3d(-120px, 0, 0) rotate(-12deg) scale(0.8);
+  transition: opacity 0.85s var(--ease-out-expo), transform 1.05s var(--ease-out-expo);
+}
+
+.worked-row.is-css .worked-item.is-in {
+  opacity: 1;
+  transform: none;
 }
 
 /* ============================================================
@@ -709,16 +685,6 @@ body.hero-ready .hero-bottom-rule {
   flex-wrap: wrap;
 }
 
-.section-num {
-  font-family: var(--display);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--red);
-  font-variant-numeric: tabular-nums;
-}
 
 .section-heading {
   font-family: var(--display);
@@ -916,13 +882,6 @@ body.hero-ready .hero-bottom-rule {
   color: var(--paper);
 }
 
-.work-tile-label {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--blush-3);
-}
 
 .work-tile .work-status-badge {
   margin-top: 0;
@@ -997,20 +956,7 @@ body.hero-ready .hero-bottom-rule {
   margin-top: 32px;
 }
 
-.work-footer-spark {
-  flex: none;
-  font-size: 14px;
-  line-height: 1;
-  color: var(--red);
-}
 
-.work-footer-tagline {
-  font-size: 13px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-  white-space: nowrap;
-}
 
 .work-footer-rule {
   flex: 1 1 auto;
@@ -1126,12 +1072,6 @@ body.hero-ready .hero-bottom-rule {
   border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.kuro-panel-top {
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(243, 239, 232, 0.7);
-}
 
 .kuro-panel-brand {
   font-family: var(--display);
@@ -1426,10 +1366,6 @@ body.hero-ready .hero-bottom-rule {
 #advertising {
   background: var(--red-deep);
   color: var(--paper);
-}
-
-#advertising .section-num {
-  color: var(--blush-3);
 }
 
 #advertising .section-heading {
@@ -1928,10 +1864,6 @@ body.hero-ready .hero-bottom-rule {
     margin-top: 26px;
   }
 
-  .work-footer-tagline {
-    white-space: normal;
-  }
-
   .work-footer-rule {
     display: none;
   }
@@ -2021,18 +1953,29 @@ body.hero-ready .hero-bottom-rule {
   .approach-word {
     --word-alpha: 1;
   }
+
+  .worked-row.is-css .worked-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 @media (max-width: 1023px) {
-  .approach-pin {
-    margin-top: 48px;
+  .approach-statement {
+    margin-top: 22px;
   }
 
-  .approach-statement {
-    margin-top: 20px;
+  .worked-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .worked-row {
+    max-width: 640px;
   }
 }
-
 @media (max-width: 767px) {
   :root {
     --section-y: 72px;
@@ -2046,36 +1989,23 @@ body.hero-ready .hero-bottom-rule {
     font-size: clamp(3.75rem, 24vw, 7.25rem);
   }
 
-  .approach-pin {
-    margin-top: 40px;
+  .worked-section {
+    margin-top: 56px;
+    padding: 48px 0 56px;
   }
 
-  .approach-stage {
-    padding: 32px 16px;
+  .worked-row {
+    margin-top: 38px;
+    column-gap: 12px;
   }
 
-  .approach-card {
-    padding: 28px 24px 56px;
-    min-height: 0;
+  .worked-item {
+    gap: 14px;
   }
 
-  .approach-card-title {
-    padding-right: 6ch;
+  .worked-item figcaption {
+    font-size: 10px;
   }
-
-  .approach-card-num {
-    top: 14px;
-    right: 20px;
-  }
-
-  .approach-capabilities {
-    margin-top: 44px;
-  }
-
-  .approach-capabilities span {
-    padding: 6px 14px;
-  }
-
   .footer-index a {
     padding: 6px 12px;
   }
